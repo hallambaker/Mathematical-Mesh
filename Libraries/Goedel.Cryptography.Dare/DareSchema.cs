@@ -20,7 +20,7 @@
 //  THE SOFTWARE.
 //  
 //  
-//  This file was automatically generated at 11/10/2026 4:01:42 PM
+//  This file was automatically generated at 12/2/2026 4:08:06 PM
 //   
 //  Changes to this file may be overwritten without warning
 //  
@@ -30,7 +30,7 @@
 //  
 //      Copyright : © 2015-2021
 //  
-//  Build Platform: Win32NT 10.0.26200.0
+//  Build Platform: Win32NT 10.0.26300.0
 //  
 //  
 using System;
@@ -1780,6 +1780,21 @@ public partial class Unprotected : Dare {
 	public virtual string?					DigestAlgorithm  {get; set;} //
 
     /// <summary>
+    ///Digest of the payload under the digest algorithm (optional)
+    /// </summary>
+
+	[JsonPropertyName("PayloadDigest")]
+	public virtual byte[]?					PayloadDigest  {get; set;} //
+
+    /// <summary>
+    ///Manifest digest value. If present, specifies the digest of the concatenation of
+    ///the digest algorithm OID, the content metadata and the payload digest. (optional)
+    /// </summary>
+
+	[JsonPropertyName("Manifest")]
+	public virtual byte[]?					Manifest  {get; set;} //
+
+    /// <summary>
     ///The encryption algorithm to be used to compute the payload.
     /// </summary>
 
@@ -1817,6 +1832,13 @@ public partial class Unprotected : Dare {
 	public virtual byte[]?					Salt  {get; set;} //
 
     /// <summary>
+    ///Digest of the salt value, replaces the salt value when encrypted content is erased.
+    /// </summary>
+
+	[JsonPropertyName("Malt")]
+	public virtual byte[]?					Malt  {get; set;} //
+
+    /// <summary>
     ///The encrypted chunk size (default 4096 bytes);
     /// </summary>
 
@@ -1832,6 +1854,12 @@ public partial class Unprotected : Dare {
 		new PropertyString ("dig", 
 					(data, value) => {(data as Unprotected).DigestAlgorithm = value;}, 
 					data => (data as Unprotected).DigestAlgorithm ),
+		new PropertyBinary ("PayloadDigest", 
+					(data, value) => {(data as Unprotected).PayloadDigest = value;}, 
+					data => (data as Unprotected).PayloadDigest ),
+		new PropertyBinary ("Manifest", 
+					(data, value) => {(data as Unprotected).Manifest = value;}, 
+					data => (data as Unprotected).Manifest ),
 		new PropertyString ("enc", 
 					(data, value) => {(data as Unprotected).EncryptionAlgorithm = value;}, 
 					data => (data as Unprotected).EncryptionAlgorithm ),
@@ -1853,6 +1881,9 @@ public partial class Unprotected : Dare {
 		new PropertyBinary ("Salt", 
 					(data, value) => {(data as Unprotected).Salt = value;}, 
 					data => (data as Unprotected).Salt ),
+		new PropertyBinary ("Malt", 
+					(data, value) => {(data as Unprotected).Malt = value;}, 
+					data => (data as Unprotected).Malt ),
 		new PropertyInteger32 ("Chunk", 
 					(data, value) => {(data as Unprotected).Chunk = value;}, 
 					data => (data as Unprotected).Chunk )
@@ -1865,13 +1896,16 @@ public partial class Unprotected : Dare {
 	public static readonly new Binding<Unprotected> _binding = new (
 			new() {
 			{ "dig", _properties [0]},
-			{ "enc", _properties [1]},
-			{ "signs", _properties [2]},
-			{ "sigs", _properties [3]},
-			{ "recipients", _properties [4]},
-			{ "Frame", _properties [5]},
-			{ "Salt", _properties [6]},
-			{ "Chunk", _properties [7]}}, __Tag,
+			{ "PayloadDigest", _properties [1]},
+			{ "Manifest", _properties [2]},
+			{ "enc", _properties [3]},
+			{ "signs", _properties [4]},
+			{ "sigs", _properties [5]},
+			{ "recipients", _properties [6]},
+			{ "Frame", _properties [7]},
+			{ "Salt", _properties [8]},
+			{ "Malt", _properties [9]},
+			{ "Chunk", _properties [10]}}, __Tag,
 		() => new Unprotected(), () => [], () => [], null, Generic: false);
 
 

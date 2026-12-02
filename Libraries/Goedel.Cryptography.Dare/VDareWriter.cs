@@ -23,7 +23,7 @@ using Goedel.Cryptography.Nist;
 
 namespace Goedel.Cryptography.Dare;
 
-public class VDareWriter{
+public class VDareWriter : Disposable {
 
     protected IEnumerable<CryptographicKey> Signers;
     //protected IEnumerable<CryptographicKey> Recipients;
@@ -60,14 +60,16 @@ public class VDareWriter{
     public byte[]? Manifest { get; protected set; } = null;
 
 
+    public bool WritePayloadDigest { get; set; } = true;
+    public bool WriteManifest { get; set; } = true;
     byte[]? CiphertextBuffer { get; set; }
 
 
     protected void Initialize(
             ContentMeta contentMeta,
             Unprotected? unprotected=null,
-            IEnumerable<CryptographicKey> recipients = null,
-            IEnumerable<CryptographicKey> signers = null,
+            IEnumerable<CryptographicKey>? recipients = null,
+            IEnumerable<CryptographicKey>? signers = null,
             CryptoAlgorithmId digestId = CryptoAlgorithmId.Default,
             CryptoAlgorithmId encryptionId = CryptoAlgorithmId.Default,
             byte[] key = null,
@@ -148,39 +150,16 @@ public class VDareWriter{
 
             Unprotected.EncryptionAlgorithm = EncryptionId.ToJoseID();
             Unprotected.Salt = GcmWrapperChunked.Salt;
-            if (Digest is not null) {
-                Malt = Digest.ComputeHash(Unprotected.Salt);
-                }
+            //if (Digest is not null) {
+            //    Malt = Digest.ComputeHash(Unprotected.Salt);
+            //    }
 
             if (chunkSize != 4096) {
                 Unprotected.Chunk = chunkSize;
                 }
 
             Unprotected.Recipients = KeyExchange(GcmWrapperChunked.Key, recipients);
-            //header.KeyIdentifier = GetKeyIdentifier();
-
-            //cryptoParameters.SetKeyExchange(header);
-
-
-            //if (cryptoParameters is CryptoParametersSequence cryptoParametersContainer) {
-            //    if (cryptoParametersContainer.ReuseKeyExchange((int)header.Index, out var keyExchange)) {
-            //        header.SequenceInfo.ExchangePosition = keyExchange;
-            //        }
-            //    else {
-            //        cryptoParameters.SetKeyExchange(header);
-            //        }
-            //    }
-            //else {
-            //    cryptoParameters.SetKeyExchange(header);
-            //    }
-
-            //if (cloaked != null) {
-            //    header.Cloaked = Encode(cloaked, MakeSalt(saltValue++));
-            //    }
             }
-
-
-
 
         }
 
@@ -243,14 +222,26 @@ public class VDareWriter{
         }
 
     protected void MakeTrailer() {
-        if (Sign) {
+        if (PayloadDigest is not null) {
             Trailer ??= new();
-            Trailer.Signatures = [];
             Manifest = GetManifest(DigestId, MetadataDigest, PayloadDigest, Malt);
 
-            foreach (var key in Signers.IfEnumerable()) {
-                var signer = new EarlSignature(key, Manifest);
-                Trailer.Signatures.Add(signer);
+            if (WriteManifest) {
+                Trailer.Manifest = Manifest;
+                }
+            if (WritePayloadDigest) {
+                Trailer.PayloadDigest = PayloadDigest;
+                }
+
+            if (Sign) {
+                Trailer ??= new();
+                Trailer.Signatures = [];
+
+
+                foreach (var key in Signers.IfEnumerable()) {
+                    var signer = new EarlSignature(key, Manifest);
+                    Trailer.Signatures.Add(signer);
+                    }
                 }
             }
 

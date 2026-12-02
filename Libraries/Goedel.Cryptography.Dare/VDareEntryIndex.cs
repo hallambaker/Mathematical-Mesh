@@ -19,6 +19,8 @@
 //  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 //  THE SOFTWARE.
 #endregion
+using Goedel.Cryptography.Nist;
+
 namespace Goedel.Cryptography.Dare;
 
 /// <summary>Index of entry in a DARE Sequence.</summary>
@@ -78,3 +80,4 @@ public record VDareEntryIndex<T>(
     public List<string> SecondaryKeys => Object?._SecondaryKeys ?? EarlEnvelope?.SignedHeader?.Labels;
 
     }
+

@@ -471,17 +471,26 @@
 			Description
 				|The list of entries from which the proof path is computed.
 
-
+				
 	Structure Unprotected
 		String DigestAlgorithm
 			Tag "dig"
 			Description
 				|The digest algorithm to be used to compute the payload digest.
+		Binary PayloadDigest
+			Description
+				|Digest of the payload under the digest algorithm (optional)
+		Binary Manifest
+			Description
+				|Manifest digest value. If present, specifies the digest of the concatenation of
+				|the digest algorithm OID, the content metadata and the payload digest. (optional)
 
 		String EncryptionAlgorithm
 			Tag "enc"
 			Description
 				|The encryption algorithm to be used to compute the payload.
+
+
 
 		Struct EarlSignature Signers
 			Tag "signs"
@@ -504,6 +513,9 @@
 		Binary Salt
 			Description
 				|Salt value used to derrive cryptographic parameters for the content data.
+		Binary Malt
+			Description
+				|Digest of the salt value, replaces the salt value when encrypted content is erased.
 		Integer Chunk
 			Description
 				|The encrypted chunk size (default 4096 bytes);

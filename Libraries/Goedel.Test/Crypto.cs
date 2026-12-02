@@ -31,6 +31,8 @@ public class CryptoParametersTest : CryptoParameters {
     KeyCollection KeyCollection => KeyLocate as KeyCollectionCore;
 
 
+    public IKeyLocate RecipientKeys { get; } = new KeyCollectionCore();
+
     public CryptoParametersTest(
             bool sign, bool encrypt) : base(new KeyCollectionCore()){
 
@@ -62,10 +64,11 @@ public class CryptoParametersTest : CryptoParameters {
                 KeySecurity.Session, KeyCollection, keyUses: KeyUses.Encrypt);
 
 
-        var pub = keypair.KeyPairPublic();
+
         var publicKeyKeypair = keypair.KeyPairPublic();
         EncryptionKeys.Add(publicKeyKeypair);
 
+        RecipientKeys.Add(keypair);
         //Console.WriteLine($"Keypair is {Keypair.UDF}");
 
 
@@ -90,11 +93,8 @@ public class CryptoParametersTest : CryptoParameters {
         var publicKeyKeypair = keypair.KeyPairPublic();
         SignerKeys.Add(keypair);
 
-        //Console.WriteLine($"Keypair is {Keypair.UDF}");
 
-        //if (register) {
-        //    KeyCollection.Add(keypair);
-        //    }
+        RecipientKeys.Add(publicKeyKeypair);
         }
 
     }

@@ -29,11 +29,17 @@ using Goedel.Protocol;
 namespace Goedel.Cryptography.Dare;
 
 
+/// <summary>
+/// Envelope Reader
+/// </summary>
+public partial class VDareReader : Disposable {
+    }
+
 
 /// <summary>
 /// Envelope Reader
 /// </summary>
-public partial class VDareEnvelopeReader : Disposable {
+public partial class VDareEnvelopeReader : VDareReader {
 
     /// <summary>The underlying stream.</summary>
     protected VDareStream Stream { get; }
@@ -159,67 +165,69 @@ public partial class VDareEnvelopeReader : Disposable {
                 Stream streamOut) {
 
         var lengthBlock = (int) Stream.ReadVarint();
+        return Stream.ReadBlock(streamOut, Unwrapper, lengthBlock);
 
-        if (lengthBlock == 0) {
-            return lengthBlock; // Nothing to do
-            }
 
-        return Encrypt ? ReadBlockEncrypted(streamOut, lengthBlock) : ReadBlockPlaintext(streamOut, lengthBlock);
+        //if (lengthBlock == 0) {
+        //    return lengthBlock; // Nothing to do
+        //    }
+
+        //return Encrypt ? ReadBlockEncrypted(streamOut, lengthBlock) : ReadBlockPlaintext(streamOut, lengthBlock);
         }
 
 
 
-    int ReadBlockPlaintext(
-                Stream streamOut, int lengthBlock) {
-        int chunk = 4096;
-        var chunkedLength = lengthBlock - chunk;
-        var buffer = new byte[chunk];
+    //int ReadBlockPlaintext(
+    //            Stream streamOut, int lengthBlock) {
+    //    int chunk = 4096;
+    //    var chunkedLength = lengthBlock - chunk;
+    //    var buffer = new byte[chunk];
 
-        // main chunks
-        int i;
-        for (i = 0; i < chunkedLength; i += chunk) {
-            Stream.ReadExactly(buffer, i, chunk);
-            streamOut.Write(buffer);
-            }
+    //    // main chunks
+    //    int i;
+    //    for (i = 0; i < chunkedLength; i += chunk) {
+    //        Stream.ReadExactly(buffer, i, chunk);
+    //        streamOut.Write(buffer);
+    //        }
 
-        // last chunk
-        Stream.ReadExactly(buffer, 0, lengthBlock-i);
-        streamOut.Write(buffer, 0, lengthBlock - i);
+    //    // last chunk
+    //    Stream.ReadExactly(buffer, 0, lengthBlock-i);
+    //    streamOut.Write(buffer, 0, lengthBlock - i);
 
-        return lengthBlock;
-        }
+    //    return lengthBlock;
+    //    }
 
-    int ReadBlockEncrypted(
-                Stream streamOut, int lengthBlock) {
-        int chunk = Unwrapper.InputChunk;
+    //int ReadBlockEncrypted(
+    //            Stream streamOut, int lengthBlock) {
+    //    int chunk = Unwrapper.InputChunk;
 
-        var chunkedLength = (int)lengthBlock - chunk;
-        var ciphertext = new byte[chunk];
-        
-        var plaintext = new byte[Unwrapper.OutputChunk];
+    //    var chunkedLength = (int)lengthBlock - chunk;
+    //    var ciphertext = new byte[chunk];
 
-        var outLength = 0;
-        // main chunks
-        int i;
-        for (i = 0; i < chunkedLength; i += chunk) {
-            Stream.ReadExactly(ciphertext, i, chunk);
-            Unwrapper.Chunk(ciphertext, plaintext);
-            streamOut.Write(plaintext);
-            outLength += plaintext.Length;
-            }
+    //    var plaintext = new byte[Unwrapper.OutputChunk];
 
-        // last chunk
-        var ciphertextSpan = new ReadOnlySpan<byte>(ciphertext, 0, lengthBlock - i);
-        var plaintextSpan = new Span<byte>(plaintext, 0, lengthBlock - i + 
-                Unwrapper.OutputChunk - Unwrapper.InputChunk);
+    //    var outLength = 0;
+    //    // main chunks
+    //    int i;
+    //    for (i = 0; i < chunkedLength; i += chunk) {
+    //        Stream.ReadExactly(ciphertext, i, chunk);
+    //        Unwrapper.Chunk(ciphertext, plaintext);
+    //        streamOut.Write(plaintext);
+    //        outLength += plaintext.Length;
+    //        }
 
-        Stream.ReadExactly(ciphertext, 0, lengthBlock - i);
-        Unwrapper.Finalize(ciphertextSpan, plaintextSpan);
-        streamOut.Write(plaintextSpan);
-        outLength += plaintextSpan.Length;
+    //    // last chunk
+    //    var ciphertextSpan = new ReadOnlySpan<byte>(ciphertext, 0, lengthBlock - i);
+    //    var plaintextSpan = new Span<byte>(plaintext, 0, lengthBlock - i + 
+    //            Unwrapper.OutputChunk - Unwrapper.InputChunk);
 
-        return outLength;
-        }
+    //    Stream.ReadExactly(ciphertext, 0, lengthBlock - i);
+    //    Unwrapper.Finalize(ciphertextSpan, plaintextSpan);
+    //    streamOut.Write(plaintextSpan);
+    //    outLength += plaintextSpan.Length;
+
+    //    return outLength;
+    //    }
 
     public static EarlEnvelope Read(
                 VDareStream streamIn,

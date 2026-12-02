@@ -49,7 +49,7 @@ public partial class RegistrationTests : MeshTestSet {
 
 
     #region // The test environment specific calls
-    public virtual TestEnvironmentRdpShell GetTestEnvironment() => new TestEnvironmentRdpShell(this) {
+    public override TestEnvironmentRdpShell GetTestEnvironment() => new TestEnvironmentRdpShell(this) {
         JpcConnection = Protocol.JpcConnection.Http,
         InitializeResolver = true
         };

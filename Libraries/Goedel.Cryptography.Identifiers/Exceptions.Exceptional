@@ -56,6 +56,16 @@ Namespace Goedel.Cryptography
 			Description
 				|No decryption key is available
 
+		Exception NoDigest
+			Console "Digest must be computed to verify"
+			Description
+				|Digest must be computed to verify
+
+		Exception ItemErased
+			Console "Item was erased"
+			Description
+				|Item was erased
+
 		Exception ImplementationLimit
 			Console "Some implementation limit hit"
 			Description

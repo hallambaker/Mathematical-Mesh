@@ -3584,6 +3584,17 @@
             The digest algorithm to be used to compute the payload digest.
              </summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.PayloadDigest">
+             <summary>
+            Digest of the payload under the digest algorithm (optional)
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.Manifest">
+             <summary>
+            Manifest digest value. If present, specifies the digest of the concatenation of
+            the digest algorithm OID, the content metadata and the payload digest. (optional)
+             </summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.Unprotected.EncryptionAlgorithm">
              <summary>
             The encryption algorithm to be used to compute the payload.
@@ -3610,6 +3621,11 @@
         <member name="P:Goedel.Cryptography.Dare.Unprotected.Salt">
              <summary>
             Salt value used to derrive cryptographic parameters for the content data.
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.Malt">
+             <summary>
+            Digest of the salt value, replaces the salt value when encrypted content is erased.
              </summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.Unprotected.Chunk">
@@ -3644,6 +3660,10 @@
             Factory method
             </summary>
             <returns>Object of this type</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.Unprotected.ShallowCopy">
+            <summary>Return a shallow copy of the header</summary>
+            <returns></returns>
         </member>
         <member name="T:Goedel.Cryptography.Dare.EarlSignature">
             <summary>
@@ -3931,6 +3951,47 @@
             and status <paramref name="status"/></summary>
             <param name="id">The primary key.</param>
             <param name="status">The status value.</param>
+        </member>
+        <member name="T:Goedel.Cryptography.Dare.EarlEnvelope">
+            <summary>A DARE envelope with varint framing.</summary>
+            <param name="UnsignedHeader">The unsigned header.</param>
+            <param name="SignedHeader">The signed header</param>
+            <param name="Trailer">The trailer</param>
+            <param name="Payload">The payload data.</param>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.EarlEnvelope.#ctor(Goedel.Cryptography.Dare.Unprotected,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Byte[])">
+            <summary>A DARE envelope with varint framing.</summary>
+            <param name="UnsignedHeader">The unsigned header.</param>
+            <param name="SignedHeader">The signed header</param>
+            <param name="Trailer">The trailer</param>
+            <param name="Payload">The payload data.</param>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.UnsignedHeader">
+            <summary>The unsigned header.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.SignedHeader">
+            <summary>The signed header</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Trailer">
+            <summary>The trailer</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Payload">
+            <summary>The payload value.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Start">
+            <summary>First byte of the payload in the stream.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Length">
+            <summary>Length of the payload.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.PayloadDigest">
+            <summary>The payload value.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Manifest">
+            <summary>The payload value.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.ContentMetadataBytes">
+            <summary>The payload value.</summary>
         </member>
         <member name="T:Goedel.Cryptography.Dare.EarlSet">
             <summary>
@@ -8080,6 +8141,11 @@
         <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex`1.SecondaryKeys">
             <summary>The list of secondary keys.</summary>
         </member>
+        <member name="T:Goedel.Cryptography.Dare.VDareReader">
+            <summary>
+            Envelope Reader
+            </summary>
+        </member>
         <member name="T:Goedel.Cryptography.Dare.VDareEnvelopeReader">
             <summary>
             Envelope Reader
@@ -8110,9 +8176,17 @@
             </summary>
             <param name="stream">The stream to read from.</param>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.Close">
-            <summary>Complete reading the entry, and return the complete envelope.</summary>
-            <returns></returns>
+        <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.#ctor(System.Byte[])">
+            <summary>
+            Constructor returning an instance reading from <paramref name="bytes"/>.
+            Only the initial version number is read from the stream.
+            </summary>
+            <param name="bytes">The data to read.</param>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.Read(System.String,Goedel.Cryptography.Dare.CryptoParameters)">
+            <summary>Read a single envelope from the file <paramref name="fileName"/></summary>
+            <param name="fileName">The file to read.</param>
+            <returns>The envelope read.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.ReadJson``1">
             <summary>Read an object of type <typeparamref name="T"/> from the stream.</summary>
@@ -8122,18 +8196,6 @@
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.ReadBlock">
             <summary>Read a complete block of data from the stream</summary>
             <returns></returns>
-        </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.Read(System.String,Goedel.Cryptography.Dare.CryptoParameters)">
-            <summary>Read a single envelope from the file <paramref name="fileName"/></summary>
-            <param name="fileName">The file to read.</param>
-            <returns>The envelope read.</returns>
-        </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.#ctor(System.Byte[])">
-            <summary>
-            Constructor returning an instance reading from <paramref name="bytes"/>.
-            Only the initial version number is read from the stream.
-            </summary>
-            <param name="bytes">The data to read.</param>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.GetEnveloped(System.Byte[],Goedel.Cryptography.KeyCollection)">
             <summary>Returns the enveloped data.</summary>
@@ -8173,32 +8235,6 @@
             </summary>
             <param name="keyCollection">Key collection to verify signatures.</param>
             <returns></returns>
-        </member>
-        <member name="T:Goedel.Cryptography.Dare.EarlEnvelope">
-            <summary>A DARE envelope with varint framing.</summary>
-            <param name="UnsignedHeader">The unsigned header.</param>
-            <param name="SignedHeader">The signed header</param>
-            <param name="Trailer">The trailer</param>
-            <param name="Payload">The payload data.</param>
-        </member>
-        <member name="M:Goedel.Cryptography.Dare.EarlEnvelope.#ctor(Goedel.Cryptography.Dare.Unprotected,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Byte[])">
-            <summary>A DARE envelope with varint framing.</summary>
-            <param name="UnsignedHeader">The unsigned header.</param>
-            <param name="SignedHeader">The signed header</param>
-            <param name="Trailer">The trailer</param>
-            <param name="Payload">The payload data.</param>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.UnsignedHeader">
-            <summary>The unsigned header.</summary>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.SignedHeader">
-            <summary>The signed header</summary>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Trailer">
-            <summary>The trailer</summary>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Payload">
-            <summary>The payload value.</summary>
         </member>
         <member name="T:Goedel.Cryptography.Dare.VDareEnvelopeWriter">
             <summary>
@@ -8401,20 +8437,28 @@
             <param name="stream">The stream for reads and appends.</param>
             <param name="dataEncoding">The data encoding for control blocks.</param>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Create(System.String,Goedel.Cryptography.Dare.EarlSequenceIndexType,Goedel.Cryptography.Dare.CryptoParameters)">
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Create(System.String,Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.EarlSequenceIndexType)">
             <summary>Create a new sequence with file name <paramref name="fileName"/> and of
             type <paramref name="typeIdentifier"/>.</summary>
             <param name="fileName">The file type.</param>
             <param name="typeIdentifier">The type identifier.</param>
             <returns>The <see cref="T:Goedel.Cryptography.Dare.VDareSequence"/> instance.</returns>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Open(System.String)">
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Open(System.String,Goedel.Cryptography.IKeyLocate)">
             <summary>Open an existing sequene in file <paramref name="fileName"/></summary>
             <param name="fileName">The file type.</param>
             <returns>The <see cref="T:Goedel.Cryptography.Dare.VDareSequence"/> instance.</returns>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareSequence.WriteInitial">
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.WriteInitial(Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta)">
             <summary>Write the initial sequence record.</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Append(System.Byte[],Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,System.Boolean)">
+            <summary>Append the entry data <paramref name="entry"/> to the sequence
+            with content metadata <paramref name="contentMeta"/>.</summary>
+            <param name="entry">The payload to add.</param>
+            <param name="contentMeta">Content metadata.</param>
+            <param name="index">If true, index the entry.</param>
+            <returns>The entry index for the added envelope.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadInitial">
             <summary>Read the initial sequence record.</summary>
@@ -8424,10 +8468,6 @@
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.FillIndex">
             <summary>Fill the index immediately after opening the file.</summary>
-        </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareSequence.GetContentMeta">
-            <summary>Return an empty <see cref="T:Goedel.Cryptography.Dare.ContentMeta"/> instance.</summary>
-            <returns>The created instance.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.CloseStream">
             <summary>Close the underlying file stream, is used to save file stream 
@@ -8447,14 +8487,6 @@
             <param name="contentMeta">Content metadata.</param>
             <param name="index">If true, index the entry.</param>
             <param name="dataEncoding">The data encoding for the object.</param>
-            <returns>The entry index for the added envelope.</returns>
-        </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Append(System.Byte[],Goedel.Cryptography.Dare.ContentMeta,System.Boolean)">
-            <summary>Append the entry data <paramref name="entry"/> to the sequence
-            with content metadata <paramref name="contentMeta"/>.</summary>
-            <param name="entry">The payload to add.</param>
-            <param name="contentMeta">Content metadata.</param>
-            <param name="index">If true, index the entry.</param>
             <returns>The entry index for the added envelope.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.AppendStart(System.Int64,Goedel.Cryptography.Dare.ContentMeta,System.Boolean)">

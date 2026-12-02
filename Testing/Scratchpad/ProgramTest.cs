@@ -58,10 +58,14 @@ partial class Program {
         Logger.LogInformation("Start test {time}", System.DateTime.Now);
 
         // Encrypt, no signature 
+        //Goedel.XUnit.TestVarintSerialization.Test().TestEnvelope(false, true, 100);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, false, 100, 1, false);
 
 
-        Goedel.XUnit.TestVarintSerialization.Test().TestEnvelope(false, true, 5100);
-
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, false, 100, 1, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, true, 100, 1, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 1, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, false, 100, 1, false);
 
         //Goedel.XUnit.TestDare.Test().EnvelopeEncrypted();
 

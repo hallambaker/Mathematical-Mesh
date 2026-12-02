@@ -19,7 +19,12 @@
 //  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 //  THE SOFTWARE.
 #endregion
+using Goedel.ASN;
+
 namespace Goedel.Cryptography.Dare;
+
+
+
 
 /// <summary>DARE stream reader/writer class.</summary>
 public class VDareStream : Disposable {
@@ -435,18 +440,13 @@ public class VDareStream : Disposable {
             EarlEnvelope entry, 
             long? frame) {
 
-        var unprotected = Copy(entry.UnsignedHeader);
+        var unprotected = entry.UnsignedHeader.ShallowCopy();
         unprotected.Frame = frame;
 
         return Append(unprotected, entry.SignedHeader, entry.Payload, entry.Trailer);
         }
 
 
-    static Unprotected Copy(Unprotected? obj) => obj is null ? new() : new() {
-        DigestAlgorithm = obj.DigestAlgorithm,
-        Signers = obj.Signers,
-        Signatures = obj.Signatures
-        };
 
     /// <summary>Append the frame consisting of <paramref name="unprotected"/>,
     /// <paramref name="contentMeta"/>, <paramref name="obj"/>, <paramref name="trailer"/>
@@ -475,10 +475,10 @@ public class VDareStream : Disposable {
     /// <param name="trailer">The trailer.</param>
     /// <returns>The entry index.</returns>
     public VDareEntryIndex Append(
-            Unprotected unprotected,
-            ContentMeta contentMeta,
+            Unprotected? unprotected,
+            ContentMeta? contentMeta,
             byte[] payloadBytes,
-            Unprotected trailer) {
+            Unprotected? trailer) {
 
         var payloadBytesLength = payloadBytes == null ? 0 : payloadBytes.Length;
 
@@ -712,14 +712,24 @@ public class VDareStream : Disposable {
 
     EarlEnvelope ReadFrame(int codeLength, ulong lengthIn) {
         var unprotected = ReadJson<Unprotected>();
-        var contentMeta = ReadJson<ContentMeta>();
-        var payload = ReadBlock();
+
+        var contentMetaBytes = ReadBlock();
+        var contentMeta = JsonObject.StreamParseTag<ContentMeta>(contentMetaBytes, false);
+
+        var lengthPayload = Stream.ReadVarint();
+        var positionPayload = Stream.Position;
+        Stream.Position = Stream.Position + (long) lengthPayload;
+        //var payload = ReadBlock();
         var trailer = ReadJson<Unprotected>();
         var length = Stream.ReadTnirav(codeLength);
 
         (length == lengthIn).AssertTrue(NYI.Throw);
 
-        return new EarlEnvelope(unprotected, contentMeta, trailer, payload);
+        return new EarlEnvelope(unprotected, contentMeta, trailer) {
+            Start = positionPayload,
+            Length = lengthPayload,
+            ContentMetadataBytes = contentMetaBytes
+            };
         }
 
 
@@ -730,6 +740,94 @@ public class VDareStream : Disposable {
         SeekEnd();
         return ReadFramePrev();
         }
+
+
+    
+    public int ReadBlock(
+             Stream streamOut,
+             IChunk? Unwrapper,
+             int lengthBlock, 
+             HashAlgorithm? digest=null) {
+
+
+
+        if (lengthBlock == 0) {
+            return lengthBlock; // Nothing to do
+            }
+
+        return Unwrapper is not null ? 
+                ReadBlockEncrypted(streamOut, lengthBlock, Unwrapper, digest) : 
+                ReadBlockPlaintext(streamOut, lengthBlock, Unwrapper, digest);
+        }
+
+
+
+    int ReadBlockPlaintext(
+                Stream streamOut, int lengthBlock, IChunk? Unwrapper,
+             HashAlgorithm? digest) {
+        int chunk = 4096;
+        var chunkedLength = lengthBlock - chunk;
+        var buffer = new byte[chunk];
+
+        // main chunks
+        int i;
+        for (i = 0; i < chunkedLength; i += chunk) {
+            ReadExactly(buffer, 0, chunk);
+            streamOut.Write(buffer);
+            digest?.TransformBlock(buffer, 0, chunk, buffer, 0);
+
+
+            Console.WriteLine($"Chunk: {buffer.ToStringBase16FormatHex()}");
+            }
+
+        // last chunk
+        ReadExactly(buffer, 0, lengthBlock - i);
+        streamOut.Write(buffer, 0, lengthBlock - i);
+        digest?.TransformFinalBlock(buffer, 0, lengthBlock - i);
+
+        Console.WriteLine($"Chunk: {buffer.ToStringBase16FormatHex()} {lengthBlock - i}");
+        return lengthBlock;
+        }
+
+    int ReadBlockEncrypted(
+                Stream streamOut, int lengthBlock, IChunk? Unwrapper,
+             HashAlgorithm? digest) {
+        int chunk = Unwrapper.InputChunk;
+
+        var chunkedLength = (int)lengthBlock - chunk;
+        var ciphertext = new byte[chunk];
+
+        var plaintext = new byte[Unwrapper.OutputChunk];
+
+        var outLength = 0;
+        // main chunks
+        int i;
+        for (i = 0; i < chunkedLength; i += chunk) {
+            ReadExactly(ciphertext, 0, chunk);
+            Unwrapper.Chunk(ciphertext, plaintext);
+            streamOut.Write(plaintext);
+            digest?.TransformBlock(ciphertext, 0, chunk, ciphertext, 0);
+            outLength += plaintext.Length;
+            }
+
+        // last chunk
+        var ciphertextSpan = new ReadOnlySpan<byte>(ciphertext, 0, lengthBlock - i);
+        var plaintextSpan = new Span<byte>(plaintext, 0, lengthBlock - i +
+                Unwrapper.OutputChunk - Unwrapper.InputChunk);
+
+        ReadExactly(ciphertext, 0, lengthBlock - i);
+        Unwrapper.Finalize(ciphertextSpan, plaintextSpan);
+        streamOut.Write(plaintextSpan);
+        digest?.TransformFinalBlock(ciphertext, 0, lengthBlock - i);
+        outLength += plaintextSpan.Length;
+
+        return outLength;
+        }
+
+
+
+
+
 
 
     /// <summary>Flush writes to the stream.</summary>

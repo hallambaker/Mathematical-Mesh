@@ -35,51 +35,9 @@ using static Goedel.Discovery.ServiceAddressSplitLex;
 
 namespace Goedel.Cryptography.Dare;
 
-public partial class DareConstants {
-
-    /// <summary>Type identifier for envelopes.</summary>
-    public static readonly byte[] TypeIdentifierDareEnvelope = [248];
-
-    /// <summary>Type identifier for envelopes.</summary>
-    public static readonly ulong TypeIdentifierDareEnvelopeL =
-            MakeLong(TypeIdentifierDareEnvelope);
-
-    /// <summary>Type identifier for sequences.</summary>
-    public static readonly byte[] TypeIdentifierDareSequence = [249, 00];
-
-    /// <summary>Type identifier for sequences.</summary>
-    public static readonly ulong TypeIdentifierDareSequenceL = 
-            MakeLong(TypeIdentifierDareSequence);
 
 
-    /// <summary>Type identifier for sequences.</summary>
-    public static readonly byte[] TypeIdentifierDareSequenceGuarded = [249, 02];
 
-
-    static ulong MakeLong(byte[] identifier) {
-        ulong result = 0;
-        foreach (var item in identifier) {
-            result = (result <<8) + item;
-            }
-        return result;
-        }
-    }
-
-/// <summary>A DARE envelope with varint framing.</summary>
-/// <param name="UnsignedHeader">The unsigned header.</param>
-/// <param name="SignedHeader">The signed header</param>
-/// <param name="Trailer">The trailer</param>
-/// <param name="Payload">The payload data.</param>
-public record EarlEnvelope (
-            Unprotected UnsignedHeader,
-            ContentMeta SignedHeader,
-            Unprotected Trailer,
-            byte[]? Payload = null
-        ) {
-
-    /// <summary>The payload value.</summary>
-    public byte[] Payload { get; set; } = Payload;
-    }
 
 
 /// <summary>

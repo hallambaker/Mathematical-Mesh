@@ -24,6 +24,7 @@ using System.Drawing;
 using System.Linq;
 using System.Numerics;
 
+using Goedel.Cryptography.Core;
 using Goedel.Cryptography.Dare;
 using Goedel.Mesh;
 using Goedel.Mesh.Shell;
@@ -203,63 +204,93 @@ public class TestVarintSerialization : MeshTestSet {
             bool sign = false,
             bool encrypt = false,
             int size = 100,
-            int count = 0,
+            int count = 1,
             bool variable = false) {
 
         Seed = DeterministicSeed.Auto();
         var filename = Seed.GetFilename("TestSequence.darl");
         List<byte[]> dataList = [];
 
-        //var keyCollection = MakeKeyCollection();
-
-        //var ( recipientIds,recipients) = encrypt ? MakeRecipients(keyCollection) : (null, null);
-        //var (signerIds, signers) = encrypt ? MakeSigners(keyCollection) : (null, null);
         var cryptoParameters = new CryptoParametersTest(sign, encrypt);
 
 
         // create the sequence
-        using var sequence = VDareSequence.Create(filename);
+        using var sequence = VDareSequence.Create(filename, cryptoParameters);
 
-        for (var i = 0; i < count; count++) {
+        for (var i = 0; i < count; i++) {
             Append(sequence, dataList, size, variable);
             }
 
-        Verify(sequence, dataList).TestTrue();
+        Verify(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
 
         if (encrypt) {
-            VerifyEncrypted(sequence, dataList).TestTrue();
+            VerifyEncrypted(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
             }
 
         if (sign) {
-            VerifySigned(sequence, dataList).TestTrue();
+            VerifySigned(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
             }
 
         }
 
-    KeyCollection MakeKeyCollection() => new KeyCollectionTestEnv(TestEnvironment.DirectoryPath);
+    static bool Verify(VDareSequence sequence1, List<byte[]> dataList, IKeyLocate keyLocate) {
+        var filename = sequence1.Filename;
+        sequence1.CloseStream(); // close the stream so we can reopen for read.
 
-    static (List<string>, List<KeyPair>) MakeRecipients(IKeyLocate keyLocate) {
-        var encrypt = KeyPair.Factory(CryptoAlgorithmId.X448,
-                KeySecurity.Session, keyLocate, keyUses: KeyUses.Encrypt);
+        using var sequence = VDareSequence.Open(filename, keyLocate);
+        foreach (var data in dataList) {
+            var envelope = sequence.ReadNext();
 
-        return ([encrypt.KeyIdentifier], [encrypt]);
+
+            var payload = sequence.ReadPayload(envelope, keyLocate, true);
+
+
+            data.TestEqual(payload);
+            }
+
+        return true;
         }
 
-    static (List<string>, List<KeyPair>) MakeSigners(IKeyLocate keyLocate) {
-        var sign = KeyPair.Factory(CryptoAlgorithmId.Ed448,
-                KeySecurity.Session, keyLocate, keyUses: KeyUses.Sign);
-
-        return ([sign.KeyIdentifier], [sign]);
-        }
+    bool VerifyEncrypted(VDareSequence sequence1, List<byte[]> dataList, IKeyLocate keyLocate) {
+        var filename = sequence1.Filename;
+        sequence1.CloseStream(); // close the stream so we can reopen for read.
 
 
-    bool VerifyEncrypted(VDareSequence sequence1, List<byte[]> dataList) {
+        var empty = new KeyCollectionCore();
+
+        using var sequence = VDareSequence.Open(filename, keyLocate);
+        foreach (var data in dataList) {
+            var envelope = sequence.ReadNext();
+
+            var exception1 = Xunit.Assert.Throws<NoAvailableDecryptionKey> (
+                () =>sequence.ReadPayload(envelope, empty));
+
+            envelope.Erase();
+            var exception2 = Xunit.Assert.Throws<ItemErased>(
+                () => sequence.ReadPayload(envelope, keyLocate));
+            }
 
         return true;
         }
 
 
-    bool VerifySigned(VDareSequence sequence1, List<byte[]> dataList) {
+    bool VerifySigned(VDareSequence sequence1, List<byte[]> dataList, IKeyLocate keyLocate) {
+        var filename = sequence1.Filename;
+        sequence1.CloseStream(); // close the stream so we can reopen for read.
+
+
+        var empty = new KeyCollectionCore();
+
+        using var sequence = VDareSequence.Open(filename, keyLocate);
+        foreach (var data in dataList) {
+            var envelope = sequence.ReadNext();
+
+
+
+            var payload = sequence.ReadPayload(envelope, keyLocate, true);
+
+            envelope.VerifySignatureBlock(keyLocate);
+            }
 
         return true;
         }
@@ -276,18 +307,7 @@ public class TestVarintSerialization : MeshTestSet {
         }
 
 
-    static bool Verify(VDareSequence sequence1, List<byte[]> dataList) {
-        var filename = sequence1.Filename;
-        sequence1.CloseStream(); // close the stream so we can reopen for read.
 
-        using var sequence = VDareSequence.Open(filename);
-        foreach (var data in dataList) {
-            var envelope = sequence.ReadNext();
-            data.TestEqual(envelope.Payload);
-            }
-
-        return true;
-        }
 
 
     #endregion

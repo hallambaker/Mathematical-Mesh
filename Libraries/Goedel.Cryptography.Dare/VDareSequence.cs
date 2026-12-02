@@ -25,7 +25,7 @@ using System.Runtime.InteropServices;
 namespace Goedel.Cryptography.Dare;
 
 /// <summary>Sequence access support.</summary>
-public  class VDareSequence : Disposable {
+public  class VDareSequence : VDareWriter {
 
     long UnreadStart { get; set; } = 0;
 
@@ -48,7 +48,7 @@ public  class VDareSequence : Disposable {
     public long StartEntries {get; private set; }
 
     /// <summary>The last frame in the sequence.</summary>
-    public EarlEnvelope FrameLast { get; private set; }
+    public EarlEnvelope FrameLast => IndexLast.EarlEnvelope;
 
     /// <summary>The underlying stream.</summary>
     public VDareStream Stream { get; }
@@ -68,6 +68,10 @@ public  class VDareSequence : Disposable {
         base.Disposing();
         }
 
+
+    public CryptoParameters CryptoParameters { get; set; }
+
+    IKeyLocate KeyLocate { get; init; }
 
 
     /// <summary>
@@ -92,13 +96,17 @@ public  class VDareSequence : Disposable {
     /// <returns>The <see cref="VDareSequence"/> instance.</returns>
     public static VDareSequence Create(
                 string fileName,
-                EarlSequenceIndexType typeIdentifier = EarlSequenceIndexType.None,
-                CryptoParameters cryptoParameters = null
-                ) {
+                CryptoParameters cryptoParameters = null,
+                ContentMeta contentMeta = null,
+                EarlSequenceIndexType typeIdentifier = EarlSequenceIndexType.None) {
+
+
         var stream = VDareStream.Create(fileName, DareConstants.TypeIdentifierDareSequence);
         var result = new VDareSequence(stream);
 
-        result.WriteInitial();
+        result.CryptoParameters = cryptoParameters;
+        result.WriteInitial(cryptoParameters, contentMeta);
+
 
         return result;
         }
@@ -107,48 +115,73 @@ public  class VDareSequence : Disposable {
     /// <param name="fileName">The file type.</param>
     /// <returns>The <see cref="VDareSequence"/> instance.</returns>
     public static VDareSequence Open(
-            string fileName) {
+            string fileName,
+            IKeyLocate keyLocate) {
 
         var stream = VDareStream.Open(fileName, DareConstants.TypeIdentifierDareSequence);
-        var sequence = new VDareSequence(stream);
+        var sequence = new VDareSequence(stream) { KeyLocate = keyLocate};
         sequence.ReadInitial();
 
         return sequence;
         }
 
-    ///// <summary>Initialize a newly opened sequence.</summary>
-    //protected virtual void Initialize() {
 
-
-    //    if (Stream.Length == 0) {
-    //        Stream.Write(DareConstants.TypeIdentifierDareSequence);
-    //        WriteInitial();
-    //        StartEntries = Stream.Position;
-    //        }
-    //    else {
-    //        ReadInitial();
-    //        }
-    //    }
 
     /// <summary>Write the initial sequence record.</summary>
-    protected virtual void WriteInitial() {
-        // Create the initial record
-        var unprotected = new Unprotected();
-        var contentMeta = GetContentMeta();
-        var payload = Array.Empty<byte>();
+    protected virtual void WriteInitial(
+                CryptoParameters cryptoParameters=null,
+                ContentMeta contentMeta=null) {
 
-        FrameFirst = new EarlEnvelope(unprotected, contentMeta, null, payload);
-        Append(FrameFirst);
+        IndexFirst = Append (Array.Empty<byte>(), cryptoParameters, contentMeta);
+        FrameFirst = IndexFirst.EarlEnvelope;
+
         }
+
+
+    /// <summary>Append the entry data <paramref name="entry"/> to the sequence
+    /// with content metadata <paramref name="contentMeta"/>.</summary>
+    /// <param name="entry">The payload to add.</param>
+    /// <param name="contentMeta">Content metadata.</param>
+    /// <param name="index">If true, index the entry.</param>
+    /// <returns>The entry index for the added envelope.</returns>
+    public VDareEntryIndex Append(
+                byte[] entry,
+                CryptoParameters cryptoParameters = null,
+                ContentMeta contentMeta = null,
+                bool index = false) {
+
+        cryptoParameters ??= CryptoParameters;
+
+        var unprotected = new Unprotected() {
+            Frame = NextFrame++
+            };
+
+        Initialize(ContentMeta, unprotected, cryptoParameters?.EncryptionKeys, cryptoParameters?.SignerKeys,
+            cryptoParameters?.DigestId ?? CryptoAlgorithmId.Default, 
+            cryptoParameters?.EncryptId ?? CryptoAlgorithmId.Default);
+
+        var payload = GetPayload(entry);
+        PayloadDigest = Digest?.ComputeHash(payload);
+
+        Console.WriteLine($"Payload: {payload.ToStringBase16FormatHex()}");
+
+
+        MakeTrailer();
+
+        var frame = new EarlEnvelope(Unprotected, contentMeta, Trailer, payload);
+
+        IndexLast = Stream.Append(Unprotected, contentMeta, payload, Trailer);
+        IndexLast.EarlEnvelope = frame;
+
+        return IndexLast;
+        }
+
+
 
 
     /// <summary>Read the initial sequence record.</summary>
     protected virtual void ReadInitial() {
         BeginReadInitial();
-
-        if (!Stream.EOF) {
-            IndexFirst = Stream.ReadIndexNext();
-            }
 
         if (!Stream.EOF) {
             Stream.SeekEnd();
@@ -161,6 +194,9 @@ public  class VDareSequence : Disposable {
         Stream.Position = StartEntries;
         }
 
+
+
+
     /// <summary>Read type identifier and first frame.</summary>
     protected void BeginReadInitial() {
         // read the type identifier
@@ -170,6 +206,11 @@ public  class VDareSequence : Disposable {
         // read the first record
         FrameFirst = Stream.ReadFrameNext();
         StartEntries = Stream.Position;
+
+
+        // Set the crypto policy from first frame.
+
+
         }
 
 
@@ -183,9 +224,6 @@ public  class VDareSequence : Disposable {
         }
 
 
-    /// <summary>Return an empty <see cref="ContentMeta"/> instance.</summary>
-    /// <returns>The created instance.</returns>
-    protected virtual ContentMeta GetContentMeta () => new ();
 
 
 
@@ -236,21 +274,21 @@ public  class VDareSequence : Disposable {
             };
         }
 
-    /// <summary>Append the entry data <paramref name="entry"/> to the sequence
-    /// with content metadata <paramref name="contentMeta"/>.</summary>
-    /// <param name="entry">The payload to add.</param>
-    /// <param name="contentMeta">Content metadata.</param>
-    /// <param name="index">If true, index the entry.</param>
-    /// <returns>The entry index for the added envelope.</returns>
-    public VDareEntryIndex Append(
-                byte[] entry,
-                ContentMeta contentMeta=null,
-                bool index = false) {
+    ///// <summary>Append the entry data <paramref name="entry"/> to the sequence
+    ///// with content metadata <paramref name="contentMeta"/>.</summary>
+    ///// <param name="entry">The payload to add.</param>
+    ///// <param name="contentMeta">Content metadata.</param>
+    ///// <param name="index">If true, index the entry.</param>
+    ///// <returns>The entry index for the added envelope.</returns>
+    //public VDareEntryIndex Append(
+    //            byte[] entry,
+    //            ContentMeta contentMeta=null,
+    //            bool index = false) {
 
-        var append = AppendInner (entry, contentMeta, index);
-        return new(append.Item1, append.Item2, append.Item3,
-                append.Item4, entry.LongLength);
-        }
+    //    var append = AppendInner (entry, contentMeta, index);
+    //    return new(append.Item1, append.Item2, append.Item3,
+    //            append.Item4, entry.LongLength);
+    //    }
 
 
     private (long, long, long, long) AppendInner(
@@ -302,7 +340,47 @@ public  class VDareSequence : Disposable {
 
 
 
+    public byte[] ReadPayload(
+                EarlEnvelope envelope, 
+                IKeyLocate keyLocate=null,
+                bool checkDigest=false) {
 
+        HashAlgorithm? digest = null;
+        if (checkDigest && envelope.UnsignedHeader?.DigestAlgorithm is not null) {
+            var digestId = envelope.UnsignedHeader.DigestAlgorithm.ToCryptoAlgorithmID();
+            digest = digestId.CreateDigest();
+            }
+
+
+
+
+        if (envelope.Payload is not null) {
+            return envelope.Payload;
+            }
+        Stream.Position = envelope.Start;
+
+        using var streamOut = new MemoryStream();
+
+
+        if (envelope.UnsignedHeader?.EncryptionAlgorithm is not null) {
+            var unwrapper = envelope.UnsignedHeader.GetUnwrapper(keyLocate);
+            Stream.ReadBlock(streamOut, unwrapper, (int)envelope.Length, digest);
+            }
+        else {
+            Stream.ReadBlock(streamOut, null, (int)envelope.Length, digest);
+            }
+
+        if (checkDigest) {
+            envelope.PayloadDigest = digest?.Hash;
+            var assertedHash = envelope.Trailer?.PayloadDigest ?? envelope.UnsignedHeader.PayloadDigest;
+
+            if (assertedHash is not null) {
+                Assert.AssertEqual(assertedHash, envelope.PayloadDigest, NYI.Throw);
+                }
+            }
+
+        return streamOut.ToArray();
+        }
 
 
 

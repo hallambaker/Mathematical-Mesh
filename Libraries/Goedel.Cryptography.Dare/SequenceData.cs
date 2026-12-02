@@ -20,7 +20,7 @@
 //  THE SOFTWARE.
 //  
 //  
-//  This file was automatically generated at 11/10/2026 4:01:41 PM
+//  This file was automatically generated at 12/2/2026 4:08:06 PM
 //   
 //  Changes to this file may be overwritten without warning
 //  
@@ -30,7 +30,7 @@
 //  
 //      Copyright : © 2015-2021
 //  
-//  Build Platform: Win32NT 10.0.26200.0
+//  Build Platform: Win32NT 10.0.26300.0
 //  
 //  
 using System;
