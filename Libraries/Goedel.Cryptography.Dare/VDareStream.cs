@@ -557,7 +557,7 @@ public class VDareStream : Disposable {
             AppendEntryStartInner(payloadLengthIn, unprotected, contentMeta, trailerLengthIn);
 
         return new VDareEntryIndex(
-                0, entryStart, length, payloadStart, payloadLength);
+                unprotected.Frame ?? 0, entryStart, length, payloadStart, payloadLength);
         }
 
     /// <summary>Append the payload after beginning a frame with <see cref="AppendEntryStart"/>
@@ -777,7 +777,7 @@ public class VDareStream : Disposable {
             digest?.TransformBlock(buffer, 0, chunk, buffer, 0);
 
 
-            Console.WriteLine($"Chunk: {buffer.ToStringBase16FormatHex()}");
+            //Console.WriteLine($"Chunk: {buffer.ToStringBase16FormatHex()}");
             }
 
         // last chunk
@@ -785,7 +785,7 @@ public class VDareStream : Disposable {
         streamOut.Write(buffer, 0, lengthBlock - i);
         digest?.TransformFinalBlock(buffer, 0, lengthBlock - i);
 
-        Console.WriteLine($"Chunk: {buffer.ToStringBase16FormatHex()} {lengthBlock - i}");
+        //Console.WriteLine($"Chunk: {buffer.ToStringBase16FormatHex()} {lengthBlock - i}");
         return lengthBlock;
         }
 

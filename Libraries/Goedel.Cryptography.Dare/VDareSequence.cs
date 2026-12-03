@@ -129,6 +129,11 @@ public  class VDareSequence : VDareWriter {
 
 
     protected void Intern(VDareEntryIndex entry) {
+
+        var previous = PreviousFrame(entry.Frame);
+        Console.WriteLine($"Entry {entry.Frame}  Start {entry.Start}   Previous {previous} Tree {entry.EarlEnvelope.UnsignedHeader.TreePosition}");
+
+
         FrameIndexToEntry.AddSafe(entry.Frame, entry);
         StartToEntry.AddSafe(entry.Start, entry);
         }
@@ -194,13 +199,13 @@ public  class VDareSequence : VDareWriter {
     public long GetFramePosition(long frame) {
 
         var Found = FrameIndexToEntry.TryGetValue(frame, out var entry);
-        var position = entry.Start;
+
 
         if (!Found) {
 
             }
 
-        return position;
+        return entry?.Start ?? 0;
 
         }
 
@@ -417,6 +422,10 @@ public  class VDareSequence : VDareWriter {
         if (envelope.Payload is not null) {
             return envelope.Payload;
             }
+
+
+        var position = Stream.Position;
+
         Stream.Position = envelope.Start;
 
         using var streamOut = new MemoryStream();
@@ -439,6 +448,7 @@ public  class VDareSequence : VDareWriter {
                 }
             }
 
+        Stream.Position = position;
         return streamOut.ToArray();
         }
 
