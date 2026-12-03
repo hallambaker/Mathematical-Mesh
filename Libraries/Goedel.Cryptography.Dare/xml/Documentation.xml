@@ -2347,6 +2347,32 @@
             without affecting the ability to calculate the payload digest value.
              </summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.ContentMeta.Default">
+             <summary>
+            If set true in a persistent container, specifies that this record contains
+            the default object for the container.
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.ContentMeta.DataEncoding">
+             <summary>
+            Specifies the data encoding for the header section of for the following frames.
+            This value is ONLY valid in Frame 0 which MUST have a header encoded in JSON.
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.ContentMeta.ContainerType">
+             <summary>
+            Specifies the container type for the following records.
+            This value is ONLY valid in Frame 0 which MUST have a header encoded in JSON.
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.ContentMeta.IsMeta">
+             <summary>
+            If true, the current frame is a meta frame and does not contain a payload.
+            Note: Meta frames MAY be present in any container. Applications MUST
+            accept containers that contain meta frames at any position in the file.
+            Applications MUST NOT interpret a meta frame as a data frame with an enpty payload.
+             </summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.ContentMeta._Properties">
             <summary>Implement IBinding</summary> 
         </member>
@@ -3633,6 +3659,29 @@
             The encrypted chunk size (default 4096 bytes);
              </summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.TreePosition">
+             <summary>
+            Position of the frame containing the apex of the preceding sub-tree.
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.IndexPosition">
+             <summary>
+            Specifies the position in the file at which the last index entry is
+            to be found
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.ExchangePosition">
+             <summary>
+            Specifies the position in the file at which the key exchange data is
+            to be found
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.SequenceIndex">
+             <summary>
+            An index of records in the current container up to but not including
+            this one.
+             </summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.Unprotected._Properties">
             <summary>Implement IBinding</summary> 
         </member>
@@ -3664,6 +3713,9 @@
         <member name="M:Goedel.Cryptography.Dare.Unprotected.ShallowCopy">
             <summary>Return a shallow copy of the header</summary>
             <returns></returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.Unprotected.Erase">
+            <summary></summary>
         </member>
         <member name="T:Goedel.Cryptography.Dare.EarlSignature">
             <summary>
@@ -8459,6 +8511,27 @@
             <param name="contentMeta">Content metadata.</param>
             <param name="index">If true, index the entry.</param>
             <returns>The entry index for the added envelope.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.GetFramePosition(System.Int64)">
+            <summary>
+            Get the frame position.
+            </summary>
+            <param name="frame">The frame index</param>
+            <returns>The frame position.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.PreviousFramePosition(System.Int64)">
+            <summary>
+            Returns the start position of the prior frame in the tree.
+            </summary>
+            <param name="frameIndex">The First Index</param>
+            <returns>The position of the frame.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.PreviousFrame(System.Int64)">
+            <summary>
+            Returns the index of the prior frame in the tree.
+            </summary>
+            <param name="frame">The frame index</param>
+            <returns>The preceding frame index.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadInitial">
             <summary>Read the initial sequence record.</summary>

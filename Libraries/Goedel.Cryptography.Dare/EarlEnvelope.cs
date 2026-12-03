@@ -145,7 +145,12 @@ public partial class Unprotected {
 
         }
 
+
+
+    /// <summary></summary>
     public void Erase() {
+        // Hack: Consider using the Malt value inside ContentType and verify that on read.
+
         if (DigestAlgorithm is not null) {
             var digestId = DigestAlgorithm.ToCryptoAlgorithmID();
 
@@ -154,9 +159,5 @@ public partial class Unprotected {
             }
         Salt = null;
         }
-
-
-
-
 
     }

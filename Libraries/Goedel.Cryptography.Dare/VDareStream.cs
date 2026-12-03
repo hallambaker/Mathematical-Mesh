@@ -41,7 +41,7 @@ public class VDareStream : Disposable {
     public long Length => Stream.Length;
 
     /// <summary>If true, the stream position is at end of file.</summary>
-    public bool EOF => Stream.Position >= Stream.Length;
+    public bool EOF => Stream.Position >= Stream.Length; // Hack: Correct for stream guard.
 
     /// <summary>Get or set the position in the file.</summary>
     public long Position {
@@ -597,7 +597,7 @@ public class VDareStream : Disposable {
     /// <summary>Read the index information for the next frame in the field.</summary>
     /// <returns>The index record.</returns>
     public VDareEntryIndex? ReadIndexNext() {
-        if (EOF) {
+        if (EOF) { 
             return null;
             }
 

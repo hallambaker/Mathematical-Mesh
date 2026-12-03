@@ -57,6 +57,10 @@ partial class Program {
 
         Logger.LogInformation("Start test {time}", System.DateTime.Now);
 
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, false, 100, 10, false);
+
+
+
         // Encrypt, no signature 
         //Goedel.XUnit.TestVarintSerialization.Test().TestEnvelope(false, true, 100);
         Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, false, 100, 1, false);

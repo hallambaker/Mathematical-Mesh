@@ -31,8 +31,8 @@ public  class VDareSequence : VDareWriter {
 
     long UnreadEnd { get; set; } = long.MaxValue;
 
-
-
+    public Dictionary<long, VDareEntryIndex> FrameIndexToEntry { get; } = new();
+    public Dictionary<long, VDareEntryIndex> StartToEntry { get; } = new();
 
     /// <summary>Index record of the first entry in the sequence.</summary>
     public virtual VDareEntryIndex? IndexFirst { get; private set; }
@@ -127,6 +127,13 @@ public  class VDareSequence : VDareWriter {
 
 
 
+
+    protected void Intern(VDareEntryIndex entry) {
+        FrameIndexToEntry.AddSafe(entry.Frame, entry);
+        StartToEntry.AddSafe(entry.Start, entry);
+        }
+
+
     /// <summary>Write the initial sequence record.</summary>
     protected virtual void WriteInitial(
                 CryptoParameters cryptoParameters=null,
@@ -152,8 +159,10 @@ public  class VDareSequence : VDareWriter {
 
         cryptoParameters ??= CryptoParameters;
 
+        var frameIndex = NextFrame++;
         var unprotected = new Unprotected() {
-            Frame = NextFrame++
+            Frame = frameIndex,
+            TreePosition = PreviousFramePosition(frameIndex)
             };
 
         Initialize(ContentMeta, unprotected, cryptoParameters?.EncryptionKeys, cryptoParameters?.SignerKeys,
@@ -163,7 +172,7 @@ public  class VDareSequence : VDareWriter {
         var payload = GetPayload(entry);
         PayloadDigest = Digest?.ComputeHash(payload);
 
-        Console.WriteLine($"Payload: {payload.ToStringBase16FormatHex()}");
+        //Console.WriteLine($"Payload: {payload.ToStringBase16FormatHex()}");
 
 
         MakeTrailer();
@@ -173,9 +182,60 @@ public  class VDareSequence : VDareWriter {
         IndexLast = Stream.Append(Unprotected, contentMeta, payload, Trailer);
         IndexLast.EarlEnvelope = frame;
 
+        Intern(IndexLast);
         return IndexLast;
         }
 
+    /// <summary>
+    /// Get the frame position.
+    /// </summary>
+    /// <param name="frame">The frame index</param>
+    /// <returns>The frame position.</returns>
+    public long GetFramePosition(long frame) {
+
+        var Found = FrameIndexToEntry.TryGetValue(frame, out var entry);
+        var position = entry.Start;
+
+        if (!Found) {
+
+            }
+
+        return position;
+
+        }
+
+    /// <summary>
+    /// Returns the start position of the prior frame in the tree.
+    /// </summary>
+    /// <param name="frameIndex">The First Index</param>
+    /// <returns>The position of the frame.</returns>
+    public long PreviousFramePosition(long frameIndex) {
+        var previous = PreviousFrame(frameIndex);
+
+        //Console.WriteLine($"  previous {FrameIndex} = {previous}");
+
+        return GetFramePosition(previous);
+        }
+
+
+    /// <summary>
+    /// Returns the index of the prior frame in the tree.
+    /// </summary>
+    /// <param name="frame">The frame index</param>
+    /// <returns>The preceding frame index.</returns>
+    public static long PreviousFrame(long frame) {
+        long x2 = frame + 1;
+        long d = 1;
+
+        while (x2 > 0) {
+            if ((x2 & 1) == 1) {
+                return x2 == 1 ? (d / 2) - 1 : frame - d;
+                }
+            d *= 2;
+            x2 /= 2;
+            }
+        return 0;
+        }
 
 
 

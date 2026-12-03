@@ -20,7 +20,7 @@
 //  THE SOFTWARE.
 //  
 //  
-//  This file was automatically generated at 12/2/2026 4:08:06 PM
+//  This file was automatically generated at 12/3/2026 1:01:56 PM
 //   
 //  Changes to this file may be overwritten without warning
 //  
@@ -774,6 +774,40 @@ public partial class ContentMeta : Dare {
 	[JsonPropertyName("Malt")]
 	public virtual byte[]?					Malt  {get; set;} //
 
+    /// <summary>
+    ///If set true in a persistent container, specifies that this record contains
+    ///the default object for the container.
+    /// </summary>
+
+	[JsonPropertyName("Default")]
+	public virtual bool?					Default  {get; set;} //
+
+    /// <summary>
+    ///Specifies the data encoding for the header section of for the following frames.
+    ///This value is ONLY valid in Frame 0 which MUST have a header encoded in JSON.
+    /// </summary>
+
+	[JsonPropertyName("DataEncoding")]
+	public virtual string?					DataEncoding  {get; set;} //
+
+    /// <summary>
+    ///Specifies the container type for the following records.
+    ///This value is ONLY valid in Frame 0 which MUST have a header encoded in JSON.
+    /// </summary>
+
+	[JsonPropertyName("ContainerType")]
+	public virtual string?					ContainerType  {get; set;} //
+
+    /// <summary>
+    ///If true, the current frame is a meta frame and does not contain a payload.
+    ///Note: Meta frames MAY be present in any container. Applications MUST
+    ///accept containers that contain meta frames at any position in the file.
+    ///Applications MUST NOT interpret a meta frame as a data frame with an enpty payload.
+    /// </summary>
+
+	[JsonPropertyName("IsMeta")]
+	public virtual bool?					IsMeta  {get; set;} //
+
 
     ///<summary>Implement IBinding</summary> 
 	public override Property[] _Properties => _properties;
@@ -833,7 +867,19 @@ public partial class ContentMeta : Dare {
 					false, ()=>new  ReceiptProof(), ()=>new ReceiptProof()),
 		new PropertyBinary ("Malt", 
 					(data, value) => {(data as ContentMeta).Malt = value;}, 
-					data => (data as ContentMeta).Malt )
+					data => (data as ContentMeta).Malt ),
+		new PropertyBoolean ("Default", 
+					(data, value) => {(data as ContentMeta).Default = value;}, 
+					data => (data as ContentMeta).Default ),
+		new PropertyString ("DataEncoding", 
+					(data, value) => {(data as ContentMeta).DataEncoding = value;}, 
+					data => (data as ContentMeta).DataEncoding ),
+		new PropertyString ("ContainerType", 
+					(data, value) => {(data as ContentMeta).ContainerType = value;}, 
+					data => (data as ContentMeta).ContainerType ),
+		new PropertyBoolean ("IsMeta", 
+					(data, value) => {(data as ContentMeta).IsMeta = value;}, 
+					data => (data as ContentMeta).IsMeta )
 		];
 
     ///<summary>Implement IBinding</summary> 
@@ -858,7 +904,11 @@ public partial class ContentMeta : Dare {
 			{ "Previous", _properties [13]},
 			{ "FileEntry", _properties [14]},
 			{ "ReceiptProof", _properties [15]},
-			{ "Malt", _properties [16]}}, __Tag,
+			{ "Malt", _properties [16]},
+			{ "Default", _properties [17]},
+			{ "DataEncoding", _properties [18]},
+			{ "ContainerType", _properties [19]},
+			{ "IsMeta", _properties [20]}}, __Tag,
 		() => new ContentMeta(), () => [], () => [], null, Generic: false);
 
 
@@ -1845,6 +1895,37 @@ public partial class Unprotected : Dare {
 	[JsonPropertyName("Chunk")]
 	public virtual int?					Chunk  {get; set;} //
 
+    /// <summary>
+    ///Position of the frame containing the apex of the preceding sub-tree.
+    /// </summary>
+
+	[JsonPropertyName("TreePosition")]
+	public virtual long?					TreePosition  {get; set;} //
+
+    /// <summary>
+    ///Specifies the position in the file at which the last index entry is
+    ///to be found
+    /// </summary>
+
+	[JsonPropertyName("IndexPosition")]
+	public virtual long?					IndexPosition  {get; set;} //
+
+    /// <summary>
+    ///Specifies the position in the file at which the key exchange data is
+    ///to be found
+    /// </summary>
+
+	[JsonPropertyName("ExchangePosition")]
+	public virtual long?					ExchangePosition  {get; set;} //
+
+    /// <summary>
+    ///An index of records in the current container up to but not including
+    ///this one.
+    /// </summary>
+
+	[JsonPropertyName("SequenceIndex")]
+	public virtual SequenceIndex?					SequenceIndex  {get; set;} //
+
 
     ///<summary>Implement IBinding</summary> 
 	public override Property[] _Properties => _properties;
@@ -1886,7 +1967,20 @@ public partial class Unprotected : Dare {
 					data => (data as Unprotected).Malt ),
 		new PropertyInteger32 ("Chunk", 
 					(data, value) => {(data as Unprotected).Chunk = value;}, 
-					data => (data as Unprotected).Chunk )
+					data => (data as Unprotected).Chunk ),
+		new PropertyInteger64 ("TreePosition", 
+					(data, value) => {(data as Unprotected).TreePosition = value;}, 
+					data => (data as Unprotected).TreePosition ),
+		new PropertyInteger64 ("IndexPosition", 
+					(data, value) => {(data as Unprotected).IndexPosition = value;}, 
+					data => (data as Unprotected).IndexPosition ),
+		new PropertyInteger64 ("ExchangePosition", 
+					(data, value) => {(data as Unprotected).ExchangePosition = value;}, 
+					data => (data as Unprotected).ExchangePosition ),
+		new PropertyStruct ("SequenceIndex", typeof (SequenceIndex),
+					(data, value) => {(data as Unprotected).SequenceIndex = value as SequenceIndex;}, 
+					data => (data as Unprotected).SequenceIndex,
+					false, ()=>new  SequenceIndex(), ()=>new SequenceIndex())
 		];
 
     ///<summary>Implement IBinding</summary> 
@@ -1905,7 +1999,11 @@ public partial class Unprotected : Dare {
 			{ "Frame", _properties [7]},
 			{ "Salt", _properties [8]},
 			{ "Malt", _properties [9]},
-			{ "Chunk", _properties [10]}}, __Tag,
+			{ "Chunk", _properties [10]},
+			{ "TreePosition", _properties [11]},
+			{ "IndexPosition", _properties [12]},
+			{ "ExchangePosition", _properties [13]},
+			{ "SequenceIndex", _properties [14]}}, __Tag,
 		() => new Unprotected(), () => [], () => [], null, Generic: false);
 
 

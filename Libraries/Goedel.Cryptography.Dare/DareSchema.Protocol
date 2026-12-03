@@ -256,6 +256,28 @@
 				|allow the salt value to be erased (thus rendering the payload content irrecoverable)
 				|without affecting the ability to calculate the payload digest value.
 
+		// Carried over from SequenceInfo
+		Boolean Default
+			Description
+				|If set true in a persistent container, specifies that this record contains
+				|the default object for the container.
+		String DataEncoding
+			Description
+				|Specifies the data encoding for the header section of for the following frames.
+				|This value is ONLY valid in Frame 0 which MUST have a header encoded in JSON.
+		String ContainerType
+			Description
+				|Specifies the container type for the following records.
+				|This value is ONLY valid in Frame 0 which MUST have a header encoded in JSON.
+		Boolean IsMeta
+			Description
+				|If true, the current frame is a meta frame and does not contain a payload.
+			Description
+				|Note: Meta frames MAY be present in any container. Applications MUST
+				|accept containers that contain meta frames at any position in the file.
+				|Applications MUST NOT interpret a meta frame as a data frame with an enpty payload.
+
+
 
 	Structure ReceiptProof
 		String PIN
@@ -519,6 +541,31 @@
 		Integer Chunk
 			Description
 				|The encrypted chunk size (default 4096 bytes);
+
+
+		// Frame position pointers
+		Integer TreePosition
+			Description
+				|Position of the frame containing the apex of the preceding sub-tree.
+			LengthBits 64
+		Integer IndexPosition
+			Description
+				|Specifies the position in the file at which the last index entry is
+				|to be found
+			LengthBits 64
+		Integer ExchangePosition
+			Description
+				|Specifies the position in the file at which the key exchange data is
+				|to be found
+			LengthBits 64
+
+		// Index 
+		Struct SequenceIndex SequenceIndex
+			Description
+				|An index of records in the current container up to but not including
+				|this one.
+
+
 
 
 
