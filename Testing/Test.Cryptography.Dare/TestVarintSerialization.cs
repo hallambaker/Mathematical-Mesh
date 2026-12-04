@@ -285,7 +285,7 @@ public class TestVarintSerialization : MeshTestSet {
         foreach (var data in dataList) {
             var envelope = sequence.ReadNext();
             var payload = sequence.ReadPayload(envelope, true);
-            envelope.EarlEnvelope.VerifySignatureBlock(keyLocate);
+            envelope.VerifySignatureBlock(keyLocate);
             }
 
         return true;

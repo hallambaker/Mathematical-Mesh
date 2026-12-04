@@ -759,15 +759,16 @@ public class VDareStream : Disposable {
         var length = Stream.ReadTnirav(codeLength);
         (length == lengthIn).AssertTrue(NYI.Throw);
 
-        var envelope = new EarlEnvelope(unprotected, contentMeta, trailer) {
-            ContentMetadataBytes = contentMetaBytes
-            };
+        var envelope = new EarlEnvelope(unprotected, contentMeta, trailer); 
 
+        var index =  InternDelegate(start, (long)lengthIn, positionPayload, (long) lengthPayload, unprotected, contentMeta, trailer);
+        index.ContentMetadataBytes = contentMetaBytes;
 
-        return new VDareEntryIndex(unprotected.Frame??0, start, (long)length, positionPayload, payloadLength) {
-            EarlEnvelope = envelope,
-            Id = contentMeta?.UniqueId
-            };
+        return index;
+        //return new VDareEntryIndex(unprotected.Frame??0, start, (long)length, positionPayload, payloadLength) {
+        //    EarlEnvelope = envelope,
+        //    Id = contentMeta?.UniqueId
+        //    };
         }
 
 

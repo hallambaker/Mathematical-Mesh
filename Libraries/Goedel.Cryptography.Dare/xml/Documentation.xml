@@ -4024,25 +4024,7 @@
         <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.SignedHeader">
             <summary>The signed header</summary>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Trailer">
-            <summary>The trailer</summary>
-        </member>
         <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Payload">
-            <summary>The payload value.</summary>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Start">
-            <summary>First byte of the payload in the stream.</summary>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Length">
-            <summary>Length of the payload.</summary>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.PayloadDigest">
-            <summary>The payload value.</summary>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Manifest">
-            <summary>The payload value.</summary>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.ContentMetadataBytes">
             <summary>The payload value.</summary>
         </member>
         <member name="T:Goedel.Cryptography.Dare.EarlSet">
@@ -8046,7 +8028,7 @@
             <summary>Process addition of the entry item <paramref name="index"/></summary>
             <param name="index">Index of the entry to add.</param>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareCatalog`1.GetValue(Goedel.Cryptography.Dare.VDareEntryIndex)">
+        <member name="M:Goedel.Cryptography.Dare.VDareCatalog`1.GetValue(Goedel.Cryptography.Dare.VDareEntryIndex{`0})">
             <summary>Return the value of the catalog entry with index <paramref name="index"/>.</summary>
             <param name="index">The index of the entry to return.</param>
             <returns>The value of the index entry.</returns>
@@ -8154,14 +8136,20 @@
         <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.Id">
             <summary>The primary key.</summary>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.JsonObject">
-            <summary>The payload as a JSonObject</summary>
-        </member>
         <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.Previous">
             <summary>The index of the previous entry.</summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.Deleted">
             <summary>If true, the entry object has been deleted.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.PayloadDigest">
+            <summary>The payload value.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.Manifest">
+            <summary>The payload value.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.ContentMetadataBytes">
+            <summary>The payload value.</summary>
         </member>
         <member name="T:Goedel.Cryptography.Dare.VDareEntryIndex`1">
             <summary>Typed tndex of entry in a DARE Sequence.</summary>
@@ -8180,6 +8168,9 @@
             <param name="PayloadStart">The first byte of the payload.</param>
             <param name="PayloadLength">The number of bytes in the payload</param>
             <typeparam name="T">The type of the corresponding entry payload.</typeparam>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex`1.JsonObject">
+            <summary>The payload as a JSonObject</summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex`1.Object">
             <summary>The payload as the underlying type.</summary>
@@ -8957,10 +8948,6 @@
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareStream.ReadFramePrev">
             <summary>Read the previous frame.</summary>
-            <returns>The frame data read.</returns>
-        </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareStream.ReadFrameLast">
-            <summary>Read the last frame.</summary>
             <returns>The frame data read.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareStream.Flush">

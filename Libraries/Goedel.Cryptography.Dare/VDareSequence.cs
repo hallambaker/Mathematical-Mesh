@@ -92,6 +92,7 @@ public  class VDareSequence : VDareWriter {
             DataEncoding dataEncoding = DataEncoding.JSON) {
         Stream = stream;
         DataEncoding = dataEncoding;
+        stream.InternDelegate = Intern;
         }
 
 
@@ -112,7 +113,7 @@ public  class VDareSequence : VDareWriter {
         var stream = VDareStream.Create(fileName, DareConstants.TypeIdentifierDareSequence) ;
         var result = new VDareSequence(stream);
 
-        stream.InternDelegate = result.Intern;
+        //stream.InternDelegate = result.Intern;
 
         result.CryptoParameters = cryptoParameters;
         result.WriteInitial(cryptoParameters, contentMeta);
@@ -130,9 +131,12 @@ public  class VDareSequence : VDareWriter {
 
 
         var stream = VDareStream.Open(fileName, DareConstants.TypeIdentifierDareSequence);
+
+
         var sequence = new VDareSequence(stream) { 
             KeyLocate = keyLocate
             };
+        //stream.InternDelegate = sequence.Intern;
         sequence.ReadInitial();
 
         return sequence;
@@ -467,11 +471,11 @@ public  class VDareSequence : VDareWriter {
             }
 
         if (checkDigest) {
-            envelope.PayloadDigest = digest?.Hash;
+            index.PayloadDigest = digest?.Hash;
             var assertedHash = envelope.Trailer?.PayloadDigest ?? envelope.UnsignedHeader.PayloadDigest;
 
             if (assertedHash is not null) {
-                Assert.AssertEqual(assertedHash, envelope.PayloadDigest, NYI.Throw);
+                Assert.AssertEqual(assertedHash, index.PayloadDigest, NYI.Throw);
                 }
             }
 
@@ -625,6 +629,37 @@ public class VDareSequence<T> : VDareSequence where T : JsonObject {
             DataEncoding dataEncoding = DataEncoding.JSON) : base (stream, dataEncoding) {
 
         }
+
+
+    public VDareEntryIndex Intern(
+                long start,
+                long length,
+                long payloadStart,
+                long payloadLength,
+                Unprotected unprotected,
+                ContentMeta contentMeta,
+                Unprotected trailer,
+                byte[]? payload = null
+                ) {
+
+        var envelope = new EarlEnvelope(unprotected, contentMeta, trailer, payload);
+
+        var entry = new VDareEntryIndex<T>(unprotected.Frame ?? -1,
+                    start, length, payloadStart, payloadLength) {
+            EarlEnvelope = envelope,
+            Id = contentMeta?.UniqueId
+            };
+
+
+        var previous = PreviousFrame(entry.Frame);
+        Console.WriteLine($"Entry {entry.Frame}  Start {entry.Start}   Previous {previous} Tree {entry.EarlEnvelope.UnsignedHeader.TreePosition}");
+
+        FrameIndexToEntry.AddSafe(entry.Frame, entry);
+        StartToEntry.AddSafe(entry.Start, entry);
+
+        return entry;
+        }
+
 
     /// <summary>Read the initial sequence record.</summary>
     protected override void ReadInitial() {

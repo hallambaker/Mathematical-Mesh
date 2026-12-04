@@ -74,6 +74,62 @@ public record VDareEntryIndex(
     /// <summary>The payload value.</summary>
     public byte[] ContentMetadataBytes { get; set; } = null;
 
+
+
+    public bool VerifySignatureBlock(IKeyLocate keyLocate, bool checkPayload = true) {
+
+        var signatures = EarlEnvelope.Trailer.Signatures ?? EarlEnvelope.UnsignedHeader.Signatures;
+        var payloadDigest = EarlEnvelope.Trailer.PayloadDigest ?? EarlEnvelope.UnsignedHeader.PayloadDigest;
+
+        // Throw an error if we don't have an envelope digest.
+        if (checkPayload) {
+            PayloadDigest.AssertNotNull(NoDigest.Throw);
+            }
+
+        if (PayloadDigest != null) {
+            PayloadDigest.AssertEqual(payloadDigest, NoDigest.Throw);
+            }
+
+        if (signatures.IsEmpty()) {
+            return true; // no signatures to check.
+            }
+
+        GetManifest();
+
+        foreach (var signature in signatures) {
+            if (signature?.Value is null) {
+                return false;
+                }
+            if (!keyLocate.TryFindPublicKey(signature.KeyIdentifier, out var key)) {
+                // unknown key.
+                return false;
+                }
+            if (!key.VerifyManifest(Manifest, signature.Value)) {
+                return false;
+                }
+
+
+            }
+
+
+        return true;
+        }
+
+    private void GetManifest() {
+        if (Manifest is not null) {
+            return;
+            }
+        EarlEnvelope.UnsignedHeader.DigestAlgorithm.AssertNotNull(NYI.Throw);
+
+        var digestId = EarlEnvelope.UnsignedHeader.DigestAlgorithm.ToCryptoAlgorithmID();
+
+        var digest = digestId.CreateDigest();
+        var metadataDigest = digest.ComputeHash(ContentMetadataBytes);
+        ContentMetadataBytes = null; // no longer needed.
+
+        Manifest = VDareEnvelopeWriter.GetManifest(digestId, metadataDigest, PayloadDigest);
+        }
+
     }
 
 /// <summary>Typed tndex of entry in a DARE Sequence.</summary>

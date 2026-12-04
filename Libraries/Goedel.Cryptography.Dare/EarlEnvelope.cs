@@ -45,14 +45,14 @@ public record EarlEnvelope (
     ///// <summary>Length of the payload.</summary>
     //public ulong Length {get; set; }
 
-    /// <summary>The payload value.</summary>
-    public byte[] PayloadDigest { get; set; } = null;
+    ///// <summary>The payload value.</summary>
+    //public byte[] PayloadDigest { get; set; } = null;
 
-    /// <summary>The payload value.</summary>
-    public byte[] Manifest { get; set; } = null;
+    ///// <summary>The payload value.</summary>
+    //public byte[] Manifest { get; set; } = null;
 
-    /// <summary>The payload value.</summary>
-    public byte[] ContentMetadataBytes { get; set; } = null;
+    ///// <summary>The payload value.</summary>
+    //public byte[] ContentMetadataBytes { get; set; } = null;
 
     public byte[] Erase() {
 
@@ -61,61 +61,61 @@ public record EarlEnvelope (
         }
 
 
-    public bool VerifySignatureBlock(IKeyLocate keyLocate, bool checkPayload=true) {
+    //public bool VerifySignatureBlock(IKeyLocate keyLocate, bool checkPayload=true) {
 
-        var signatures = Trailer.Signatures ?? UnsignedHeader.Signatures;
-        var payloadDigest = Trailer.PayloadDigest ?? UnsignedHeader.PayloadDigest;
+    //    var signatures = Trailer.Signatures ?? UnsignedHeader.Signatures;
+    //    var payloadDigest = Trailer.PayloadDigest ?? UnsignedHeader.PayloadDigest;
 
-        // Throw an error if we don't have an envelope digest.
-        if (checkPayload) {
-            PayloadDigest.AssertNotNull(NoDigest.Throw);
-            }
+    //    // Throw an error if we don't have an envelope digest.
+    //    if (checkPayload) {
+    //        PayloadDigest.AssertNotNull(NoDigest.Throw);
+    //        }
 
-        if (PayloadDigest != null) {
-            PayloadDigest.AssertEqual(payloadDigest, NoDigest.Throw);
-            }
+    //    if (PayloadDigest != null) {
+    //        PayloadDigest.AssertEqual(payloadDigest, NoDigest.Throw);
+    //        }
 
-        if (signatures.IsEmpty()) {
-            return true; // no signatures to check.
-            }
+    //    if (signatures.IsEmpty()) {
+    //        return true; // no signatures to check.
+    //        }
 
-        GetManifest();
+    //    GetManifest();
 
-        foreach (var signature in signatures) {
-            if (signature?.Value is null) {
-                return false;
-                }
-            if (!keyLocate.TryFindPublicKey(signature.KeyIdentifier, out var key)) {
-                // unknown key.
-                return false;
-                }
-            if (!key.VerifyManifest(Manifest, signature.Value)) {
-                return false;
-                }
-
-
-            }
+    //    foreach (var signature in signatures) {
+    //        if (signature?.Value is null) {
+    //            return false;
+    //            }
+    //        if (!keyLocate.TryFindPublicKey(signature.KeyIdentifier, out var key)) {
+    //            // unknown key.
+    //            return false;
+    //            }
+    //        if (!key.VerifyManifest(Manifest, signature.Value)) {
+    //            return false;
+    //            }
 
 
-        return true;
-        }
+    //        }
+
+
+    //    return true;
+    //    }
 
 
 
-    private void GetManifest() {
-        if (Manifest is not null) {
-            return;
-            }
-        UnsignedHeader.DigestAlgorithm.AssertNotNull(NYI.Throw);
+    //private void GetManifest() {
+    //    if (Manifest is not null) {
+    //        return;
+    //        }
+    //    UnsignedHeader.DigestAlgorithm.AssertNotNull(NYI.Throw);
 
-        var digestId = UnsignedHeader.DigestAlgorithm.ToCryptoAlgorithmID();
+    //    var digestId = UnsignedHeader.DigestAlgorithm.ToCryptoAlgorithmID();
         
-        var digest = digestId.CreateDigest();
-        var metadataDigest = digest.ComputeHash(ContentMetadataBytes);
-        ContentMetadataBytes = null; // no longer needed.
+    //    var digest = digestId.CreateDigest();
+    //    var metadataDigest = digest.ComputeHash(ContentMetadataBytes);
+    //    ContentMetadataBytes = null; // no longer needed.
 
-        Manifest = VDareEnvelopeWriter.GetManifest(digestId, metadataDigest, PayloadDigest);
-        }
+    //    Manifest = VDareEnvelopeWriter.GetManifest(digestId, metadataDigest, PayloadDigest);
+    //    }
 
     }
 
