@@ -239,10 +239,10 @@ public class TestVarintSerialization : MeshTestSet {
 
         using var sequence = VDareSequence.Open(filename, keyLocate);
         foreach (var data in dataList) {
-            var envelope = sequence.ReadNext();
+            var index = sequence.ReadNext();
 
 
-            var payload = sequence.ReadPayload(envelope, keyLocate, true);
+            var payload = sequence.ReadPayload(index, true);
 
 
             data.TestEqual(payload);
@@ -260,14 +260,14 @@ public class TestVarintSerialization : MeshTestSet {
 
         using var sequence = VDareSequence.Open(filename, keyLocate);
         foreach (var data in dataList) {
-            var envelope = sequence.ReadNext();
+            var index = sequence.ReadNext();
 
             var exception1 = Xunit.Assert.Throws<NoAvailableDecryptionKey> (
-                () =>sequence.ReadPayload(envelope, empty));
+                () =>sequence.ReadPayload(index, keyLocate:empty));
 
-            envelope.Erase();
+            sequence.Erase(index);
             var exception2 = Xunit.Assert.Throws<ItemErased>(
-                () => sequence.ReadPayload(envelope, keyLocate));
+                () => sequence.ReadPayload(index, keyLocate: keyLocate));
             }
 
         return true;
@@ -284,12 +284,8 @@ public class TestVarintSerialization : MeshTestSet {
         using var sequence = VDareSequence.Open(filename, keyLocate);
         foreach (var data in dataList) {
             var envelope = sequence.ReadNext();
-
-
-
-            var payload = sequence.ReadPayload(envelope, keyLocate, true);
-
-            envelope.VerifySignatureBlock(keyLocate);
+            var payload = sequence.ReadPayload(envelope, true);
+            envelope.EarlEnvelope.VerifySignatureBlock(keyLocate);
             }
 
         return true;

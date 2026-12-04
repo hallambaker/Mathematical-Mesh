@@ -128,7 +128,7 @@ public class VDareCatalog<T>(
     /// <summary>Return the value of the catalog entry with index <paramref name="index"/>.</summary>
     /// <param name="index">The index of the entry to return.</param>
     /// <returns>The value of the index entry.</returns>
-    public T GetValue(VDareEntryIndex index) {
+    public T GetValue(VDareEntryIndex<T> index) {
 
         // If we already have it, we can return
         if (index.JsonObject is not null) {

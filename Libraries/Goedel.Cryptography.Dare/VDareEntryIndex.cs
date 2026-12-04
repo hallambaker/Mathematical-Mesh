@@ -23,6 +23,19 @@ using Goedel.Cryptography.Nist;
 
 namespace Goedel.Cryptography.Dare;
 
+
+public delegate VDareEntryIndex InternDelegate(
+        long start,
+        long length,
+        long payloadStart,
+        long payloadLength,
+        Unprotected unprotected,
+        ContentMeta contentMeta,
+        Unprotected trailer,
+        byte[]? payload = null);
+
+
+
 /// <summary>Index of entry in a DARE Sequence.</summary>
 /// <param name="Frame">The frame number.</param>
 /// <param name="Start">The first byte of the frame</param>
@@ -42,14 +55,25 @@ public record VDareEntryIndex(
     /// <summary>The primary key.</summary>
     public string Id { get; set; } = null;
 
-    /// <summary>The payload as a JSonObject</summary>
-    public JsonObject JsonObject { get; set; } = null;
 
     /// <summary>The index of the previous entry.</summary>
     public VDareEntryIndex? Previous { get; set; } = null;
     
     /// <summary>If true, the entry object has been deleted.</summary>
     public bool Deleted { get; set; } = false;
+
+
+
+    //**************************************
+    /// <summary>The payload value.</summary>
+    public byte[] PayloadDigest { get; set; } = null;
+
+    /// <summary>The payload value.</summary>
+    public byte[] Manifest { get; set; } = null;
+
+    /// <summary>The payload value.</summary>
+    public byte[] ContentMetadataBytes { get; set; } = null;
+
     }
 
 /// <summary>Typed tndex of entry in a DARE Sequence.</summary>
@@ -66,6 +90,10 @@ public record VDareEntryIndex<T>(
         long PayloadStart,
         long PayloadLength) : VDareEntryIndex (Frame, Start, Length, PayloadStart, PayloadLength) 
                 where T : JsonObject {
+    /// <summary>The payload as a JSonObject</summary>
+    public JsonObject JsonObject { get; set; } = null;
+
+
 
     /// <summary>The payload as the underlying type.</summary>
     public T Object => JsonObject as T;

@@ -126,7 +126,8 @@ public class VDareLog<T> : VDareLog where T : JsonObject {
     public T ReadNextObject() {
         var envelope = ReadNext();
 
-        var result = JsonObject.StreamParseTag<T>(envelope.Payload);
+        var payload = ReadPayload(envelope, true);
+        var result = JsonObject.StreamParseTag<T>(payload);
         return result;
 
         }

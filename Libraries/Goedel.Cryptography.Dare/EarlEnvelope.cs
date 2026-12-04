@@ -36,11 +36,14 @@ public record EarlEnvelope (
     /// <summary>The payload value.</summary>
     public byte[] Payload { get; set; } = Payload;
 
-    /// <summary>First byte of the payload in the stream.</summary>
-    public long Start { get; set; }
 
-    /// <summary>Length of the payload.</summary>
-    public ulong Length {get; set; }
+    public Unprotected Trailer { get; set; } = Trailer;
+
+    ///// <summary>First byte of the payload in the stream.</summary>
+    //public long Start { get; set; }
+
+    ///// <summary>Length of the payload.</summary>
+    //public ulong Length {get; set; }
 
     /// <summary>The payload value.</summary>
     public byte[] PayloadDigest { get; set; } = null;
@@ -51,9 +54,9 @@ public record EarlEnvelope (
     /// <summary>The payload value.</summary>
     public byte[] ContentMetadataBytes { get; set; } = null;
 
-    public void Erase() {
+    public byte[] Erase() {
 
-        UnsignedHeader?.Erase();
+        return UnsignedHeader?.Erase();
 
         }
 
@@ -148,7 +151,7 @@ public partial class Unprotected {
 
 
     /// <summary></summary>
-    public void Erase() {
+    public byte[] Erase() {
         // Hack: Consider using the Malt value inside ContentType and verify that on read.
 
         if (DigestAlgorithm is not null) {
@@ -158,6 +161,8 @@ public partial class Unprotected {
             Malt = digest.ComputeHash(Salt);
             }
         Salt = null;
+
+        return Malt;
         }
 
     }

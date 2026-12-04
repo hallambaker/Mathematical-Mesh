@@ -37,6 +37,9 @@ public class VDareStream : Disposable {
 
     Stream? stream = null;
 
+
+    public virtual InternDelegate InternDelegate { get; set; } = Intern;
+
     /// <summary>Length of the stream.</summary>
     public long Length => Stream.Length;
 
@@ -97,6 +100,27 @@ public class VDareStream : Disposable {
         FileAccess = fileAccess;
         FileShare = fileShare;
         Stream = stream;
+        }
+
+
+    public static VDareEntryIndex Intern(
+                long start,
+                long length,
+                long payloadStart,
+                long payloadLength,
+                Unprotected unprotected,
+                ContentMeta contentMeta,
+                Unprotected trailer,
+                byte[]? payload = null) {
+
+        var envelope = new EarlEnvelope(unprotected, contentMeta, trailer, payload);
+        
+        return new VDareEntryIndex(unprotected.Frame ?? -1,
+                    start, length, payloadStart, payloadLength) {
+            EarlEnvelope = envelope,
+            Id = contentMeta?.UniqueId
+            };
+
         }
 
     /// <summary>Create a new file with name <paramref name="fileName"/> and open an
@@ -488,6 +512,8 @@ public class VDareStream : Disposable {
         var index = AppendEntryStart(payloadBytesLength, unprotected, contentMeta,
            trailerBytesLength);
 
+        index.EarlEnvelope.Trailer = trailer;
+
         AppendEntryPayload(payloadBytes, 0, payloadBytes.Length);
         AppendEntryEnd(trailerBytes);
 
@@ -556,8 +582,10 @@ public class VDareStream : Disposable {
         var (_, entryStart, length, payloadStart) =
             AppendEntryStartInner(payloadLengthIn, unprotected, contentMeta, trailerLengthIn);
 
-        return new VDareEntryIndex(
-                unprotected.Frame ?? 0, entryStart, length, payloadStart, payloadLength);
+
+
+        return InternDelegate(entryStart, length, payloadStart, payloadLengthIn, unprotected, contentMeta, null);
+
         }
 
     /// <summary>Append the payload after beginning a frame with <see cref="AppendEntryStart"/>
@@ -616,12 +644,17 @@ public class VDareStream : Disposable {
         var frame = -1;
 
 
-        var envelope = new EarlEnvelope(unprotected, contentMeta, trailer);
+        //var envelope = new EarlEnvelope(unprotected, contentMeta, trailer);
 
-        return new VDareEntryIndex(frame, start, (long)framelength, payloadStart, payloadLength) {
-            EarlEnvelope = envelope,
-            Id = contentMeta?.UniqueId
-            };
+        return InternDelegate(
+                start, (long)framelength, payloadStart, payloadLength, 
+                unprotected, contentMeta, trailer);
+
+
+        //return new VDareEntryIndex(frame, start, (long)framelength, payloadStart, payloadLength) {
+        //    EarlEnvelope = envelope,
+        //    Id = contentMeta?.UniqueId
+        //    };
         }
 
     /// <summary>Read the index information for the previous frame in the field.</summary>
@@ -696,21 +729,23 @@ public class VDareStream : Disposable {
 
     /// <summary>Read the next frame.</summary>
     /// <returns>The frame data read.</returns>
-    public EarlEnvelope ReadFrameNext() {
+    public VDareEntryIndex ReadFrameNext() {
         var length = Stream.ReadVarint(out var codeLength);
         return ReadFrame(codeLength, length);
         }
 
     /// <summary>Read the previous frame.</summary>
     /// <returns>The frame data read.</returns>
-    public EarlEnvelope ReadFramePrev() {
+    public VDareEntryIndex ReadFramePrev() {
         var length = Stream.ReadTnirav(out var codeLength);
         Stream.Seek(-(long)length, SeekOrigin.Current);
         return ReadFrame(codeLength, length);
         }
 
 
-    EarlEnvelope ReadFrame(int codeLength, ulong lengthIn) {
+    VDareEntryIndex ReadFrame(int codeLength, ulong lengthIn) {
+
+        var start = Stream.Position - codeLength;
         var unprotected = ReadJson<Unprotected>();
 
         var contentMetaBytes = ReadBlock();
@@ -719,27 +754,25 @@ public class VDareStream : Disposable {
         var lengthPayload = Stream.ReadVarint();
         var positionPayload = Stream.Position;
         Stream.Position = Stream.Position + (long) lengthPayload;
-        //var payload = ReadBlock();
+
         var trailer = ReadJson<Unprotected>();
         var length = Stream.ReadTnirav(codeLength);
-
         (length == lengthIn).AssertTrue(NYI.Throw);
 
-        return new EarlEnvelope(unprotected, contentMeta, trailer) {
-            Start = positionPayload,
-            Length = lengthPayload,
+        var envelope = new EarlEnvelope(unprotected, contentMeta, trailer) {
             ContentMetadataBytes = contentMetaBytes
+            };
+
+
+        return new VDareEntryIndex(unprotected.Frame??0, start, (long)length, positionPayload, payloadLength) {
+            EarlEnvelope = envelope,
+            Id = contentMeta?.UniqueId
             };
         }
 
 
 
-    /// <summary>Read the last frame.</summary>
-    /// <returns>The frame data read.</returns>
-    public EarlEnvelope ReadFrameLast() {
-        SeekEnd();
-        return ReadFramePrev();
-        }
+
 
 
     
