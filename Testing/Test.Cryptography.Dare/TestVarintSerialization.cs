@@ -221,7 +221,11 @@ public class TestVarintSerialization : MeshTestSet {
             Append(sequence, dataList, size, variable);
             }
 
+        VerifyRandom(sequence, dataList, cryptoParameters.RecipientKeys, Seed.GetInt32(Int32.MaxValue)).TestTrue();
         Verify(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
+
+
+
 
         if (encrypt) {
             VerifyEncrypted(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
@@ -250,6 +254,54 @@ public class TestVarintSerialization : MeshTestSet {
 
         return true;
         }
+
+
+    static bool VerifyRandom(VDareSequence sequence1, List<byte[]> dataList, IKeyLocate keyLocate,
+                    int seed) {
+        var filename = sequence1.Filename;
+        sequence1.CloseStream(); // close the stream so we can reopen for read.
+
+        var dataArray = dataList.ToArray();
+
+        // Generate the random permutation.
+        var random = new Random(seed);
+        var permute = new int[dataArray.Length-1];
+        for (var i = 1; i < dataArray.Length; i++) {
+            permute[i-1] = i;
+            }
+        random.Shuffle(permute);
+
+        for (var i = 0; i < permute.Length; i++) {
+            var p = permute[i];
+
+            using var sequence = VDareSequence.Open(filename, keyLocate);
+            Console.WriteLine($"Randomly check {p}");
+
+
+            var frame = sequence.ReadAt(p);
+
+            sequence1.FrameIndexToEntry.TryGetValue(p, out var comp);
+
+            comp.Frame.TestEqual(frame.Frame);
+            comp.Length.TestEqual(frame.Length);
+            comp.Start.TestEqual(frame.Start);
+            comp.PayloadLength.TestEqual(frame.PayloadLength);
+            comp.PayloadStart.TestEqual(frame.PayloadStart);
+
+            //var 
+
+            //var index = sequence.ReadNext();
+
+
+            //var payload = sequence.ReadPayload(index, true);
+
+
+            //data.TestEqual(payload);
+            }
+
+        return true;
+        }
+
 
     bool VerifyEncrypted(VDareSequence sequence1, List<byte[]> dataList, IKeyLocate keyLocate) {
         var filename = sequence1.Filename;

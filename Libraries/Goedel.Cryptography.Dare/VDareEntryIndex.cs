@@ -56,8 +56,8 @@ public record VDareEntryIndex(
     public string Id { get; set; } = null;
 
 
-    /// <summary>The index of the previous entry.</summary>
-    public VDareEntryIndex? Previous { get; set; } = null;
+    ///// <summary>The index of the previous entry.</summary>
+    //public VDareEntryIndex? Previous { get; set; } = null;
     
     /// <summary>If true, the entry object has been deleted.</summary>
     public bool Deleted { get; set; } = false;

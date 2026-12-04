@@ -299,6 +299,8 @@ public  class VDareSequence : VDareWriter {
             IndexLast = IndexFirst;
             }
 
+        NextFrame = IndexLast.Frame + 1;
+
         Stream.Position = StartEntries;
         }
 
@@ -435,6 +437,11 @@ public  class VDareSequence : VDareWriter {
         }
 
 
+
+
+
+
+
     public byte[] ReadPayload(
                 VDareEntryIndex index,
                 bool checkDigest = false, IKeyLocate keyLocate = null) {
@@ -486,41 +493,7 @@ public  class VDareSequence : VDareWriter {
 
 
 
-    //public EarlEntryIndex? ReadIndexAt (long position, bool includePayload) {
-    //        throw new NYI(); 
-    //    }
 
-    //public EarlEnvelope? ReadEntryAt(long position) {
-    //    var index = ReadIndexAt(position, true);
-    //    return index?.EarlEnvelope;
-    //    }
-
-
-
-    //public EarlEnvelope ReadFirst() {
-
-    //    return null;
-    //    }
-
-    //public EarlEnvelope ReadLast() {
-
-    //    return null;
-    //    }
-
-
-    ///// <summary>Return entry indicated by <paramref name="index"/>.
-    ///// <para>If <paramref name="index"/> is zero, the first item in the sequence is returned. </para>
-    ///// <para>If <paramref name="index"/> is positive, the (<paramref name="index"/>-1)th
-    ///// entry counting from the first is returned.</para>
-    ///// <para>If <paramref name="index"/> is negative, the (<paramref name="index"/>+1)th
-    ///// entry counting from the last and traversing backwards is returned..</para>
-    ///// </summary>
-    ///// <param name="index"></param>
-    ///// <returns>The envelope value.</returns>
-    //public EarlEnvelope? ReadEntry(long index) {
-
-    //    return null;
-    //    }
 
     /// <summary>Read the next entry in the sequence.</summary>
     /// <returns></returns>
@@ -529,6 +502,57 @@ public  class VDareSequence : VDareWriter {
         return Stream.ReadFrameNext();
         }
 
+    /// <summary>Read the next entry in the sequence.</summary>
+    /// <returns></returns>
+    public VDareEntryIndex? ReadPrevious(VDareEntryIndex entry) {
+        return ReadPositionPrevious(entry.Start);
+        }
+
+
+    /// <summary>Read the next entry in the sequence.</summary>
+    /// <returns></returns>
+    public VDareEntryIndex? ReadPosition(long position) {
+        Stream.Position = position;
+        return Stream.ReadFrameNext();
+        }
+
+    /// <summary>Read the next entry in the sequence.</summary>
+    /// <returns></returns>
+    public VDareEntryIndex? ReadPositionPrevious(long position) {
+        Stream.Position = position;
+        return Stream.ReadFramePrev();
+        }
+
+
+
+    public VDareEntryIndex? ReadAt(long index) {
+
+        if (FrameIndexToEntry.TryGetValue(index, out var entry)) {
+            return entry;
+            }
+        if (index >= NextFrame) {
+            return null;
+            }
+
+
+        entry = IndexLast;
+        while (entry.Frame > index) {
+            var previous = ReadPrevious(entry);
+
+            if (previous.Frame < index) {
+                //var position = previous.
+
+                //entry = entry.Previous();
+                }
+            else {
+                entry = previous;
+                }
+            }
+
+        return entry;
+
+
+        }
 
 
 

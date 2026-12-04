@@ -8136,9 +8136,6 @@
         <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.Id">
             <summary>The primary key.</summary>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.Previous">
-            <summary>The index of the previous entry.</summary>
-        </member>
         <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.Deleted">
             <summary>If true, the entry object has been deleted.</summary>
         </member>
@@ -8571,6 +8568,18 @@
             <summary>Close an entry.</summary>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadNext">
+            <summary>Read the next entry in the sequence.</summary>
+            <returns></returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadPrevious(Goedel.Cryptography.Dare.VDareEntryIndex)">
+            <summary>Read the next entry in the sequence.</summary>
+            <returns></returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadPosition(System.Int64)">
+            <summary>Read the next entry in the sequence.</summary>
+            <returns></returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadPositionPrevious(System.Int64)">
             <summary>Read the next entry in the sequence.</summary>
             <returns></returns>
         </member>
