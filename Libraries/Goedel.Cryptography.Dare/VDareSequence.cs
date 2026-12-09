@@ -40,6 +40,7 @@ public  class VDareSequence : VDareWriter {
     public Dictionary<long, VDareEntryIndex> FrameIndexToEntry { get; } = new();
     public Dictionary<long, VDareEntryIndex> StartToEntry { get; } = new();
 
+    public Dictionary<long, VDareEntryIndex> EndToEntry { get; } = new();
     /// <summary>Index record of the first entry in the sequence.</summary>
     public virtual VDareEntryIndex? IndexFirst { get; private set; }
 
@@ -168,7 +169,7 @@ public  class VDareSequence : VDareWriter {
 
         FrameIndexToEntry.AddSafe(entry.Frame, entry);
         StartToEntry.AddSafe(entry.Start, entry);
-
+        EndToEntry.AddSafe(entry.Start+entry.Length, entry);
         return entry;
         }
 
@@ -188,9 +189,13 @@ public  class VDareSequence : VDareWriter {
                 CryptoParameters cryptoParameters=null,
                 ContentMeta contentMeta=null) {
 
-        IndexFirst = Append (Array.Empty<byte>(), cryptoParameters, contentMeta);
+        IndexFirst = Append(Array.Empty<byte>(), cryptoParameters, contentMeta, true);
         FrameFirst = IndexFirst.EarlEnvelope;
 
+        }
+
+    /// <summary>Rotate the encryption keys</summary>
+    public void RotateEncryption() {
         }
 
 
@@ -204,7 +209,9 @@ public  class VDareSequence : VDareWriter {
                 byte[] entry,
                 CryptoParameters cryptoParameters = null,
                 ContentMeta contentMeta = null,
-                bool index = false) {
+                bool index = false,
+                bool batchEncrypt = true, 
+                SignMode signMode=SignMode.Frame) {
 
         cryptoParameters ??= CryptoParameters;
 
@@ -215,8 +222,9 @@ public  class VDareSequence : VDareWriter {
             };
 
         Initialize(ContentMeta, unprotected, cryptoParameters?.EncryptionKeys, cryptoParameters?.SignerKeys,
-            cryptoParameters?.DigestId ?? CryptoAlgorithmId.Default, 
-            cryptoParameters?.EncryptId ?? CryptoAlgorithmId.Default);
+            cryptoParameters?.DigestId ?? CryptoAlgorithmId.Default,
+            cryptoParameters?.EncryptId ?? CryptoAlgorithmId.Default,
+            batchEncrypt: batchEncrypt, signMode: signMode);
 
         var payload = GetPayload(entry);
         PayloadDigest = Digest?.ComputeHash(payload);
@@ -224,7 +232,7 @@ public  class VDareSequence : VDareWriter {
         //Console.WriteLine($"Payload: {payload.ToStringBase16FormatHex()}");
 
 
-        MakeTrailer();
+        MakeTrailer(IndexLast);
 
         var frame = new EarlEnvelope(Unprotected, contentMeta, Trailer, payload);
 
@@ -302,6 +310,7 @@ public  class VDareSequence : VDareWriter {
         NextFrame = IndexLast.Frame + 1;
 
         Stream.Position = StartEntries;
+        Stream.NextFrame = StartEntries;
         }
 
 
@@ -470,7 +479,15 @@ public  class VDareSequence : VDareWriter {
 
 
         if (envelope.UnsignedHeader?.EncryptionAlgorithm is not null) {
-            var unwrapper = envelope.UnsignedHeader.GetUnwrapper(keyLocate ?? KeyLocate);
+            var unsigned = envelope.UnsignedHeader;
+            if (envelope.UnsignedHeader.ExchangePosition is not null) {
+                var exchange = ReadAt(envelope.UnsignedHeader.ExchangePosition??0);
+                unsigned = exchange.EarlEnvelope.UnsignedHeader;
+                }
+
+
+            var unwrapper = unsigned.GetUnwrapper(keyLocate ?? KeyLocate, envelope.UnsignedHeader.Salt);
+
             Stream.ReadBlock(streamOut, unwrapper, (int)index.PayloadLength, digest);
             }
         else {
@@ -499,6 +516,14 @@ public  class VDareSequence : VDareWriter {
     /// <returns></returns>
     public VDareEntryIndex? ReadNext() {
 
+        if (!EndToEntry.TryGetValue(Stream.NextFrame, out _)) {
+            }
+
+        if (StartToEntry.TryGetValue(Stream.NextFrame, out var entry)) {
+            Console.WriteLine($"  cached");
+            Stream.NextFrame = entry.Start + entry.Length;
+            return entry;
+            }
         return Stream.ReadFrameNext();
         }
 
@@ -512,22 +537,31 @@ public  class VDareSequence : VDareWriter {
     /// <summary>Read the next entry in the sequence.</summary>
     /// <returns></returns>
     public VDareEntryIndex? ReadPosition(long position) {
-        Stream.Position = position;
-        return Stream.ReadFrameNext();
+        //Stream.Position = position;
+
+        Stream.NextFrame = position;
+        return ReadNext();
         }
 
     /// <summary>Read the next entry in the sequence.</summary>
     /// <returns></returns>
     public VDareEntryIndex? ReadPositionPrevious(long position) {
-        Stream.Position = position;
+        if (EndToEntry.TryGetValue(position, out var entry)) {
+            Console.WriteLine($"  cached");
+            return entry;
+            }
+
+        Stream.NextFrame = position;
         return Stream.ReadFramePrev();
         }
 
 
 
     public VDareEntryIndex? ReadAt(long index) {
+        Console.WriteLine($"Read at {index}");
 
         if (FrameIndexToEntry.TryGetValue(index, out var entry)) {
+            Console.WriteLine($"  cached");
             return entry;
             }
         if (index >= NextFrame) {
@@ -535,18 +569,22 @@ public  class VDareSequence : VDareWriter {
             }
 
 
+
+        // need to work entry.EarlEnvelope.UnsignedHeader.TreePosition.
         entry = IndexLast;
         while (entry.Frame > index) {
-            var previous = ReadPrevious(entry);
+            var prev = PreviousFrame(entry.Frame);
+            Console.WriteLine($"  prev {prev}");
 
-            if (previous.Frame < index) {
-                //var position = previous.
 
-                //entry = entry.Previous();
+            if (index > prev) {
+                entry = ReadPrevious(entry);
                 }
             else {
-                entry = previous;
+                entry = ReadPosition(entry.EarlEnvelope.UnsignedHeader.TreePosition ?? 0);
                 }
+            Console.WriteLine($"  entry {entry.Frame}");
+
             }
 
         return entry;
@@ -680,6 +718,7 @@ public class VDareSequence<T> : VDareSequence where T : JsonObject {
 
         FrameIndexToEntry.AddSafe(entry.Frame, entry);
         StartToEntry.AddSafe(entry.Start, entry);
+        EndToEntry.AddSafe(entry.Start + entry.Length, entry);
 
         return entry;
         }

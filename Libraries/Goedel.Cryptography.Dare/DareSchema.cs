@@ -20,7 +20,7 @@
 //  THE SOFTWARE.
 //  
 //  
-//  This file was automatically generated at 12/4/2026 5:41:53 PM
+//  This file was automatically generated at 12/8/2026 5:11:20 PM
 //   
 //  Changes to this file may be overwritten without warning
 //  
@@ -1862,6 +1862,24 @@ public partial class Unprotected : Dare {
 	[JsonPropertyName("sigs")]
 	public virtual List<EarlSignature>?					Signatures  {get; set;}
     /// <summary>
+    /// </summary>
+
+	[JsonPropertyName("apex")]
+	public virtual List<EarlSignature>?					ApexSignatures  {get; set;}
+    /// <summary>
+    ///Partial list of tree digests starting with the leaf node up to the apex.
+    /// </summary>
+
+	[JsonPropertyName("PartialTree")]
+	public virtual List<byte[]>?					PartialTree  {get; set;}
+    /// <summary>
+    ///Full list of tree digests starting with the leaf node up to the apex and
+    ///down to the root.
+    /// </summary>
+
+	[JsonPropertyName("FullTree")]
+	public virtual List<byte[]>?					FullTree  {get; set;}
+    /// <summary>
     ///A list of recipient key exchange information blocks.
     /// </summary>
 
@@ -1952,6 +1970,16 @@ public partial class Unprotected : Dare {
 					(data, value) => {(data as Unprotected).Signatures = value as List<EarlSignature>;}, 
 					data => (data as Unprotected).Signatures,
 					false, ()=>new  List<EarlSignature>(), ()=>new EarlSignature()),
+		new PropertyListStruct ("apex", typeof (EarlSignature),
+					(data, value) => {(data as Unprotected).ApexSignatures = value as List<EarlSignature>;}, 
+					data => (data as Unprotected).ApexSignatures,
+					false, ()=>new  List<EarlSignature>(), ()=>new EarlSignature()),
+		new PropertyListBinary ("PartialTree", 
+					(data, value) => {(data as Unprotected).PartialTree = value;}, 
+					data => (data as Unprotected).PartialTree ),
+		new PropertyListBinary ("FullTree", 
+					(data, value) => {(data as Unprotected).FullTree = value;}, 
+					data => (data as Unprotected).FullTree ),
 		new PropertyListStruct ("recipients", typeof (DareRecipient),
 					(data, value) => {(data as Unprotected).Recipients = value as List<DareRecipient>;}, 
 					data => (data as Unprotected).Recipients,
@@ -1995,15 +2023,18 @@ public partial class Unprotected : Dare {
 			{ "enc", _properties [3]},
 			{ "signs", _properties [4]},
 			{ "sigs", _properties [5]},
-			{ "recipients", _properties [6]},
-			{ "Frame", _properties [7]},
-			{ "Salt", _properties [8]},
-			{ "Malt", _properties [9]},
-			{ "Chunk", _properties [10]},
-			{ "TreePosition", _properties [11]},
-			{ "IndexPosition", _properties [12]},
-			{ "ExchangePosition", _properties [13]},
-			{ "SequenceIndex", _properties [14]}}, __Tag,
+			{ "apex", _properties [6]},
+			{ "PartialTree", _properties [7]},
+			{ "FullTree", _properties [8]},
+			{ "recipients", _properties [9]},
+			{ "Frame", _properties [10]},
+			{ "Salt", _properties [11]},
+			{ "Malt", _properties [12]},
+			{ "Chunk", _properties [13]},
+			{ "TreePosition", _properties [14]},
+			{ "IndexPosition", _properties [15]},
+			{ "ExchangePosition", _properties [16]},
+			{ "SequenceIndex", _properties [17]}}, __Tag,
 		() => new Unprotected(), () => [], () => [], null, Generic: false);
 
 

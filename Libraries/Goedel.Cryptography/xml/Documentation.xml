@@ -3827,6 +3827,9 @@
             </summary>
             <returns>The byte sequence</returns>
         </member>
+        <member name="T:Goedel.Cryptography.SignMode">
+            <summary>Digest Modes</summary>
+        </member>
         <member name="T:Goedel.Cryptography.ExtensionMethods">
             <summary>
             A general parking ground for methods converting from platform to

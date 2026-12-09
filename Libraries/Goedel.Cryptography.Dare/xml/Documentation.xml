@@ -3634,6 +3634,21 @@
             <summary>
             </summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.ApexSignatures">
+            <summary>
+            </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.PartialTree">
+             <summary>
+            Partial list of tree digests starting with the leaf node up to the apex.
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.FullTree">
+             <summary>
+            Full list of tree digests starting with the leaf node up to the apex and
+            down to the root.
+             </summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.Unprotected.Recipients">
              <summary>
             A list of recipient key exchange information blocks.
@@ -8492,7 +8507,10 @@
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.WriteInitial(Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta)">
             <summary>Write the initial sequence record.</summary>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Append(System.Byte[],Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,System.Boolean)">
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.RotateEncryption">
+            <summary>Rotate the encryption keys</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Append(System.Byte[],Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,System.Boolean,System.Boolean,Goedel.Cryptography.SignMode)">
             <summary>Append the entry data <paramref name="entry"/> to the sequence
             with content metadata <paramref name="contentMeta"/>.</summary>
             <param name="entry">The payload to add.</param>

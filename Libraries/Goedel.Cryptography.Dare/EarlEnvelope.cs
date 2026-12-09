@@ -57,22 +57,28 @@ public partial class Unprotected {
 
 
 
-    public IChunk? GetUnwrapper(IKeyLocate keyLocate) {
+    public IChunk? GetUnwrapper(IKeyLocate keyLocate, byte[]? salt) {
         if (EncryptionAlgorithm is null) {
             return null;
             }
 
-        Salt.AssertNotNull(ItemErased.Throw);
+        salt ??= Salt;
+
+        salt.AssertNotNull(ItemErased.Throw);
 
         var encryptId = EncryptionAlgorithm.ToCryptoAlgorithmID();
+
+        
+
+
         var key = keyLocate.Decrypt(Recipients, encryptId);
         int chunk = Chunk ?? 4096;
 
 
         Console.WriteLine($"Key {key.ToStringBase16FormatHex()}");
-        Console.WriteLine($"Salt {Salt.ToStringBase16FormatHex()}");
+        Console.WriteLine($"Salt {salt.ToStringBase16FormatHex()}");
 
-        return new GcmUnwrapperChunked(key, Salt, encryptId, chunk);
+        return new GcmUnwrapperChunked(key, salt, encryptId, chunk);
 
         }
 

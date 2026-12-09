@@ -21,9 +21,16 @@
 #endregion
 using Goedel.Cryptography.Nist;
 
+using Microsoft.Extensions.Options;
+
 namespace Goedel.Cryptography.Dare;
 
+
+
+
 public class VDareWriter : Disposable {
+
+
 
     protected IEnumerable<CryptographicKey> Signers;
     //protected IEnumerable<CryptographicKey> Recipients;
@@ -40,6 +47,10 @@ public class VDareWriter : Disposable {
     public Unprotected? Trailer { get; protected set; } = null;
 
     protected bool Sign { get; set; } = false;
+
+    protected SignMode SignMode { get; set; } = SignMode.Frame;
+
+    protected bool SignFrame { get; set; } = false;
     protected bool Encrypt { get; set; } = false;
 
     protected HashAlgorithm? Digest { get; set; } = null;
@@ -65,16 +76,19 @@ public class VDareWriter : Disposable {
     byte[]? CiphertextBuffer { get; set; }
 
 
+    private byte[] Key { get; set; } = null;
+    public long? ExchangePosition { get; set; } = 0;
+
     protected void Initialize(
             ContentMeta contentMeta,
-            Unprotected? unprotected=null,
+            Unprotected? unprotected = null,
             IEnumerable<CryptographicKey>? recipients = null,
             IEnumerable<CryptographicKey>? signers = null,
             CryptoAlgorithmId digestId = CryptoAlgorithmId.Default,
             CryptoAlgorithmId encryptionId = CryptoAlgorithmId.Default,
             byte[] key = null,
             byte[]? salt = null,
-            int chunkSize = 4096) {
+            int chunkSize = 4096, bool batchEncrypt = false, SignMode signMode = SignMode.Frame) {
 
         ContentMeta = contentMeta;
         Unprotected = unprotected;
@@ -82,6 +96,7 @@ public class VDareWriter : Disposable {
 
         Encrypt = recipients != null;
         Sign = signers != null;
+        SignMode = signMode;
 
         Signers = signers;
 
@@ -141,8 +156,24 @@ public class VDareWriter : Disposable {
                 EncryptionId : CryptoAlgorithmId.AES256GCM;
 
             // set up the encoder
-            GcmWrapperChunked = new GcmWrapperChunked(algorithm: EncryptionId, chunkSize: chunkSize);
+            if (batchEncrypt) {
+                if (Key is null) {
+                    // Do not have a batched key exchange, perform one and save context for later.
+                    GcmWrapperChunked = new GcmWrapperChunked(algorithm: EncryptionId, chunkSize: chunkSize);
+                    Key = GcmWrapperChunked.Key;
+                    ExchangePosition = Unprotected.Frame;
+                    }
 
+                else {
+                    // use the existing batched key
+                    GcmWrapperChunked = new GcmWrapperChunked(key:Key, algorithm: EncryptionId, chunkSize: chunkSize);
+                    Unprotected.ExchangePosition = ExchangePosition;
+                    }
+                
+                }
+            else {
+                GcmWrapperChunked = new GcmWrapperChunked(algorithm: EncryptionId, chunkSize: chunkSize);
+                }
 
             Console.WriteLine($"Key {GcmWrapperChunked.Key.ToStringBase16FormatHex()}");
             Console.WriteLine($"Salt {GcmWrapperChunked.Salt.ToStringBase16FormatHex()}");
@@ -157,8 +188,11 @@ public class VDareWriter : Disposable {
             if (chunkSize != 4096) {
                 Unprotected.Chunk = chunkSize;
                 }
+            if (Unprotected.ExchangePosition is null) {
+                // If we don't have a batched key exchange, do one here.
+                Unprotected.Recipients = KeyExchange(GcmWrapperChunked.Key, recipients);
 
-            Unprotected.Recipients = KeyExchange(GcmWrapperChunked.Key, recipients);
+                }
             }
 
         }
@@ -221,7 +255,7 @@ public class VDareWriter : Disposable {
         return trailerBytes.Length;
         }
 
-    protected void MakeTrailer() {
+    protected void MakeTrailer(VDareEntryIndex indexLast = null) {
         if (PayloadDigest is not null) {
             Trailer ??= new();
             Manifest = GetManifest(DigestId, MetadataDigest, PayloadDigest, Malt);
@@ -235,16 +269,44 @@ public class VDareWriter : Disposable {
 
             if (Sign) {
                 Trailer ??= new();
-                Trailer.Signatures = [];
 
 
-                foreach (var key in Signers.IfEnumerable()) {
-                    var signer = new EarlSignature(key, Manifest);
-                    Trailer.Signatures.Add(signer);
+
+
+
+                if (SignMode == SignMode.Frame) {
+                    Trailer.Signatures = [];
+
+
+                    foreach (var key in Signers.IfEnumerable()) {
+                        var signer = new EarlSignature(key, Manifest);
+                        Trailer.Signatures.Add(signer);
+                        }
                     }
+                else if(SignMode == SignMode.Partial) {
+                    }
+                else if(SignMode == SignMode.Tree) {
+
+
+                    foreach (var key in Signers.IfEnumerable()) {
+                        var signer = new EarlSignature(key, Manifest);
+                        Trailer.Signatures.Add(signer);
+                        }
+                    }
+                else {
+
+
+                    }
+
                 }
             }
 
+        }
+
+
+    void MakePartial() {
+        }
+    void MakeFull() {
         }
 
     /// <summary>

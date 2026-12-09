@@ -52,6 +52,8 @@ public class VDareStream : Disposable {
         set => Stream.Position = value;
         }
 
+    public long NextFrame { get; set; }
+
     /// <summary>Start of the data section.</summary>
     public int StartData {get; private set; }
 
@@ -217,6 +219,7 @@ public class VDareStream : Disposable {
     /// otherwise false.</returns>
     public virtual bool CheckTypeIdentifier(byte[] bytes) {
 
+
         Position = 0;
         foreach (var t in bytes) {
             var b = Stream.ReadByte();
@@ -225,6 +228,8 @@ public class VDareStream : Disposable {
             }
 
         StartData = bytes.Length;
+        NextFrame = StartData;
+
         return true;
         }
     
@@ -400,8 +405,12 @@ public class VDareStream : Disposable {
     /// <summary>Write a type identifier to the stream.</summary>
     /// <param name="bytes">The type identifier bytes.</param>
     public virtual void WriteTypeIdentifier(byte[] bytes) {
+
+
         Stream.Write(bytes);
         StartData = bytes.Length;
+
+        NextFrame = StartData;
         }
 
     /// <summary>Write a varint to the stream</summary>
@@ -629,26 +638,33 @@ public class VDareStream : Disposable {
             return null;
             }
 
-        var start = Stream.Position;
+
+
+
+
+        //var start = Stream.Position;
 
         var length = Stream.ReadVarint(out var codeLength);
-        var unprotected = ReadJson<Unprotected>();
-        var contentMeta = ReadJson<ContentMeta>();
-        var (payloadStart, payloadLength) = ReadBlockLength();
-        var trailer = ReadJson<Unprotected>();
-        var framelength = Stream.ReadTnirav(codeLength);
-
-        (length == framelength).AssertTrue(NYI.Throw);  
-
-        //var end = Stream.Position - start;
-        var frame = -1;
+        return ReadFrame(codeLength, length);
 
 
-        //var envelope = new EarlEnvelope(unprotected, contentMeta, trailer);
+        //var unprotected = ReadJson<Unprotected>();
+        //var contentMeta = ReadJson<ContentMeta>();
+        //var (payloadStart, payloadLength) = ReadBlockLength();
+        //var trailer = ReadJson<Unprotected>();
+        //var framelength = Stream.ReadTnirav(codeLength);
 
-        return InternDelegate(
-                start, (long)framelength, payloadStart, payloadLength, 
-                unprotected, contentMeta, trailer);
+        //(length == framelength).AssertTrue(NYI.Throw);  
+
+        ////var end = Stream.Position - start;
+        //var frame = -1;
+
+
+        ////var envelope = new EarlEnvelope(unprotected, contentMeta, trailer);
+
+        //return InternDelegate(
+        //        start, (long)framelength, payloadStart, payloadLength, 
+        //        unprotected, contentMeta, trailer);
 
 
         //return new VDareEntryIndex(frame, start, (long)framelength, payloadStart, payloadLength) {
@@ -730,6 +746,9 @@ public class VDareStream : Disposable {
     /// <summary>Read the next frame.</summary>
     /// <returns>The frame data read.</returns>
     public VDareEntryIndex ReadFrameNext() {
+        Stream.Position = NextFrame;
+
+
         var length = Stream.ReadVarint(out var codeLength);
         return ReadFrame(codeLength, length);
         }
@@ -737,6 +756,9 @@ public class VDareStream : Disposable {
     /// <summary>Read the previous frame.</summary>
     /// <returns>The frame data read.</returns>
     public VDareEntryIndex ReadFramePrev() {
+
+        Stream.Position = NextFrame;
+
         var length = Stream.ReadTnirav(out var codeLength);
         Stream.Seek(-(long)length, SeekOrigin.Current);
         return ReadFrame(codeLength, length);
@@ -759,9 +781,13 @@ public class VDareStream : Disposable {
         var length = Stream.ReadTnirav(codeLength);
         (length == lengthIn).AssertTrue(NYI.Throw);
 
-        var envelope = new EarlEnvelope(unprotected, contentMeta, trailer); 
+        NextFrame = Stream.Position;
 
-        var index =  InternDelegate(start, (long)lengthIn, positionPayload, (long) lengthPayload, unprotected, contentMeta, trailer);
+        var envelope = new EarlEnvelope(unprotected, contentMeta, trailer);
+
+        var frameLength = (long)lengthIn + 2 * (long) codeLength;
+
+        var index =  InternDelegate(start, frameLength, positionPayload, (long) lengthPayload, unprotected, contentMeta, trailer);
         index.ContentMetadataBytes = contentMetaBytes;
 
         return index;

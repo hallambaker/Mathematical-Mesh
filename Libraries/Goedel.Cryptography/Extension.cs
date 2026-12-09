@@ -26,11 +26,27 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace Goedel.Cryptography;
 
+/// <summary>Digest Modes</summary>
+public enum SignMode {
+    None,
+    Frame,
+    Partial,
+
+    Tree
+
+
+    }
+
+
 /// <summary>
 /// A general parking ground for methods converting from platform to
 /// portable structures.
 /// </summary>
 public static class ExtensionMethods {
+
+
+
+
 
     ///<summary>Buffer for copying chunks of data from one stream to another.</summary> 
     public static ulong CopyBufferSize { get; } = 4096;

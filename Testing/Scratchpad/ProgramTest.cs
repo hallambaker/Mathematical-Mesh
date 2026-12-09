@@ -56,20 +56,28 @@ partial class Program {
         //Trace.Listeners.Add(new GoedelTraceListener());
 
         Logger.LogInformation("Start test {time}", System.DateTime.Now);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 10, false, false, true,10);
 
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, false, 100, 10, false);
 
+
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 10, false, true, false);
+
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 10, false, true, true);
+
+
+
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, false, 100, 10, false, false, false);
 
 
         // Encrypt, no signature 
         //Goedel.XUnit.TestVarintSerialization.Test().TestEnvelope(false, true, 100);
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, false, 100, 1, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, false, 100, 1, false, false, false);
 
 
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, false, 100, 1, false);
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, true, 100, 1, false);
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 1, false);
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, false, 100, 1, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, false, 100, 1, false, false, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, true, 100, 1, false, false, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 1, false, false, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, false, 100, 1, false, false, false);
 
         //Goedel.XUnit.TestDare.Test().EnvelopeEncrypted();
 
@@ -95,16 +103,16 @@ partial class Program {
 
         // Single shot
         // Plaintext, no signature
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, false, 100, 1, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, false, 100, 1, false, false, false);
 
         // Encrypt, no signature 
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 1, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 1, false, false, false);
 
         // Plaintext sign
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, false, 100, 1, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, false, 100, 1, false, false, false);
 
         // Encrypt, sign
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, true, 100, 1, false);
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(true, true, 100, 1, false, false, false);
 
 
 

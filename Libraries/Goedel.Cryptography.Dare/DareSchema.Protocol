@@ -522,6 +522,22 @@
 			Tag "sigs"
 			Multiple
 
+		Struct EarlSignature ApexSignatures
+			Tag "apex"
+			Multiple
+
+
+		Binary PartialTree
+			Multiple
+			Description
+				|Partial list of tree digests starting with the leaf node up to the apex.
+		Binary FullTree
+			Multiple
+			Description
+				|Full list of tree digests starting with the leaf node up to the apex and
+				|down to the root.
+
+
 		Struct DareRecipient Recipients
 			Multiple
 			Tag "recipients"
