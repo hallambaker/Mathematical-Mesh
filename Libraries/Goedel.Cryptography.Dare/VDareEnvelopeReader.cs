@@ -124,8 +124,8 @@ public partial class VDareEnvelopeReader : VDareReader {
 
             int chunk = UnsignedHeader.Chunk ?? 4096;
 
-            Console.WriteLine($"Key {key.ToStringBase16FormatHex()}");
-            Console.WriteLine($"Salt {UnsignedHeader.Salt.ToStringBase16FormatHex()}");
+            //Console.WriteLine($"Key {key.ToStringBase16FormatHex()}");
+            //Console.WriteLine($"Salt {UnsignedHeader.Salt.ToStringBase16FormatHex()}");
 
             Unwrapper = new GcmUnwrapperChunked(key, UnsignedHeader.Salt, EncryptId, chunk);
 

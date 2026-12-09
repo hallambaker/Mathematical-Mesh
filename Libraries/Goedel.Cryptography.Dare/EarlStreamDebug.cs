@@ -91,7 +91,7 @@ public class EarlStreamDebug : VDareStream {
     /// <inheritdoc/>
     public override ulong ReadVarint() {
         var length = Stream.ReadVarint();
-        Console.WriteLine($"ReadVarint: {length}");
+        //Console.WriteLine($"ReadVarint: {length}");
         return length;
         }
 
@@ -102,7 +102,7 @@ public class EarlStreamDebug : VDareStream {
         Stream.ReadExactly(buffer, 0, (int)length);
 
 
-        Console.WriteLine($"ReadBlock: {length}");
+        //Console.WriteLine($"ReadBlock: {length}");
         return buffer;
 
 

@@ -75,8 +75,8 @@ public partial class Unprotected {
         int chunk = Chunk ?? 4096;
 
 
-        Console.WriteLine($"Key {key.ToStringBase16FormatHex()}");
-        Console.WriteLine($"Salt {salt.ToStringBase16FormatHex()}");
+        //Console.WriteLine($"Key {key.ToStringBase16FormatHex()}");
+        //Console.WriteLine($"Salt {salt.ToStringBase16FormatHex()}");
 
         return new GcmUnwrapperChunked(key, salt, encryptId, chunk);
 

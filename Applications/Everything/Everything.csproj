@@ -77,7 +77,6 @@
 	  <ProjectReference Include="..\..\Libraries\Goedel.Protocol\Goedel.Protocol.csproj" />
 	  <ProjectReference Include="..\..\Libraries\Goedel.Registry\Goedel.Registry.csproj" />
 	  <ProjectReference Include="..\..\Libraries\Goedel.Utilities\Goedel.Utilities.csproj" />
-	  <ProjectReference Include="..\..\Libraries\Platforms\Goedel.Cryptography.Windows\Goedel.Cryptography.Windows.csproj" />
 	  <ProjectReference Include="..\..\Mesh\Goedel.Mesh.Client\Goedel.Mesh.Client.csproj" />
 	  <ProjectReference Include="..\..\Mesh\Goedel.Mesh.Core\Goedel.Mesh.Core.csproj" />
 	  <ProjectReference Include="..\..\Mesh\Goedel.Mesh.Guigen\Goedel.Mesh.Guigen.csproj" />

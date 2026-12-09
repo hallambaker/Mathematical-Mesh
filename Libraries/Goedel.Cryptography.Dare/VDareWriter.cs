@@ -175,8 +175,8 @@ public class VDareWriter : Disposable {
                 GcmWrapperChunked = new GcmWrapperChunked(algorithm: EncryptionId, chunkSize: chunkSize);
                 }
 
-            Console.WriteLine($"Key {GcmWrapperChunked.Key.ToStringBase16FormatHex()}");
-            Console.WriteLine($"Salt {GcmWrapperChunked.Salt.ToStringBase16FormatHex()}");
+            //Console.WriteLine($"Key {GcmWrapperChunked.Key.ToStringBase16FormatHex()}");
+            //Console.WriteLine($"Salt {GcmWrapperChunked.Salt.ToStringBase16FormatHex()}");
 
 
             Unprotected.EncryptionAlgorithm = EncryptionId.ToJoseID();
@@ -255,10 +255,10 @@ public class VDareWriter : Disposable {
         return trailerBytes.Length;
         }
 
-    protected void MakeTrailer(VDareEntryIndex indexLast = null) {
+    protected void MakeTrailer() {
         if (PayloadDigest is not null) {
             Trailer ??= new();
-            Manifest = GetManifest(DigestId, MetadataDigest, PayloadDigest, Malt);
+            Manifest ??= GetManifest(DigestId, MetadataDigest, PayloadDigest, Malt);
 
             if (WriteManifest) {
                 Trailer.Manifest = Manifest;
@@ -269,45 +269,19 @@ public class VDareWriter : Disposable {
 
             if (Sign) {
                 Trailer ??= new();
-
-
-
-
-
-                if (SignMode == SignMode.Frame) {
+                if (SignMode == SignMode.Frame | SignMode == SignMode.FramePartial |
+                        SignMode == SignMode.FrameTree) {
                     Trailer.Signatures = [];
-
-
                     foreach (var key in Signers.IfEnumerable()) {
                         var signer = new EarlSignature(key, Manifest);
                         Trailer.Signatures.Add(signer);
                         }
                     }
-                else if(SignMode == SignMode.Partial) {
-                    }
-                else if(SignMode == SignMode.Tree) {
-
-
-                    foreach (var key in Signers.IfEnumerable()) {
-                        var signer = new EarlSignature(key, Manifest);
-                        Trailer.Signatures.Add(signer);
-                        }
-                    }
-                else {
-
-
-                    }
-
                 }
             }
 
         }
 
-
-    void MakePartial() {
-        }
-    void MakeFull() {
-        }
 
     /// <summary>
     /// Compute the manifest of  <paramref name="contentMetadataDigest"/>, 

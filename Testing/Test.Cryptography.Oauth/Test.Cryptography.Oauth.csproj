@@ -4,7 +4,6 @@
 	<DefineConstants>_Github_</DefineConstants>
 	</PropertyGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\..\Libraries\Goedel.Cryptography.Oauth\Goedel.Cryptography.Oauth.csproj" />
 		<ProjectReference Include="..\..\Libraries\Goedel.Debug\Goedel.Debug.csproj" />
 		<ProjectReference Include="..\..\Libraries\Goedel.Discovery\Goedel.Discovery.csproj" />
 		<ProjectReference Include="..\..\Libraries\Goedel.Protocol.Service\Goedel.Protocol.Service.csproj" />

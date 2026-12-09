@@ -20,7 +20,7 @@
 //  THE SOFTWARE.
 //  
 //  
-//  This file was automatically generated at 12/8/2026 5:11:20 PM
+//  This file was automatically generated at 12/9/2026 5:20:39 PM
 //   
 //  Changes to this file may be overwritten without warning
 //  
@@ -1877,8 +1877,8 @@ public partial class Unprotected : Dare {
     ///down to the root.
     /// </summary>
 
-	[JsonPropertyName("FullTree")]
-	public virtual List<byte[]>?					FullTree  {get; set;}
+	[JsonPropertyName("HintTree")]
+	public virtual List<byte[]>?					HintTree  {get; set;}
     /// <summary>
     ///A list of recipient key exchange information blocks.
     /// </summary>
@@ -1977,9 +1977,9 @@ public partial class Unprotected : Dare {
 		new PropertyListBinary ("PartialTree", 
 					(data, value) => {(data as Unprotected).PartialTree = value;}, 
 					data => (data as Unprotected).PartialTree ),
-		new PropertyListBinary ("FullTree", 
-					(data, value) => {(data as Unprotected).FullTree = value;}, 
-					data => (data as Unprotected).FullTree ),
+		new PropertyListBinary ("HintTree", 
+					(data, value) => {(data as Unprotected).HintTree = value;}, 
+					data => (data as Unprotected).HintTree ),
 		new PropertyListStruct ("recipients", typeof (DareRecipient),
 					(data, value) => {(data as Unprotected).Recipients = value as List<DareRecipient>;}, 
 					data => (data as Unprotected).Recipients,
@@ -2025,7 +2025,7 @@ public partial class Unprotected : Dare {
 			{ "sigs", _properties [5]},
 			{ "apex", _properties [6]},
 			{ "PartialTree", _properties [7]},
-			{ "FullTree", _properties [8]},
+			{ "HintTree", _properties [8]},
 			{ "recipients", _properties [9]},
 			{ "Frame", _properties [10]},
 			{ "Salt", _properties [11]},

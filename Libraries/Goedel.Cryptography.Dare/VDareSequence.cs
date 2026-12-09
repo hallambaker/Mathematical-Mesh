@@ -165,7 +165,7 @@ public  class VDareSequence : VDareWriter {
 
 
         var previous = PreviousFrame(entry.Frame);
-        Console.WriteLine($"Entry {entry.Frame}  Start {entry.Start}   Previous {previous} Tree {entry.EarlEnvelope.UnsignedHeader.TreePosition}");
+        //Console.WriteLine($"Entry {entry.Frame}  Start {entry.Start}   Previous {previous} Tree {entry.EarlEnvelope.UnsignedHeader.TreePosition}");
 
         FrameIndexToEntry.AddSafe(entry.Frame, entry);
         StartToEntry.AddSafe(entry.Start, entry);
@@ -227,12 +227,32 @@ public  class VDareSequence : VDareWriter {
             batchEncrypt: batchEncrypt, signMode: signMode);
 
         var payload = GetPayload(entry);
-        PayloadDigest = Digest?.ComputeHash(payload);
 
-        //Console.WriteLine($"Payload: {payload.ToStringBase16FormatHex()}");
+        if (Digest is not null) {
+            PayloadDigest = Digest?.ComputeHash(payload);
+            Manifest = GetManifest(DigestId, MetadataDigest, PayloadDigest, Malt);
+            }
 
+        Console.WriteLine ($"Frames {NextFrame} Apex {Apex()}");    
 
-        MakeTrailer(IndexLast);
+        // Compute the trees here
+        if (SignMode == SignMode.Partial | SignMode == SignMode.FramePartial) {
+            MakePartial();
+            if (IsApex()) {
+                MakeHints();
+                }
+            }
+        else if (SignMode == SignMode.Tree | SignMode == SignMode.FrameTree) {
+            MakePartial();
+            MakeHints();
+            Trailer.ApexSignatures = [];
+            foreach (var key in Signers.IfEnumerable()) {
+                var signer = new EarlSignature(key, Manifest);
+                Trailer.ApexSignatures.Add(signer);
+                }
+            }
+
+        MakeTrailer();
 
         var frame = new EarlEnvelope(Unprotected, contentMeta, Trailer, payload);
 
@@ -241,6 +261,66 @@ public  class VDareSequence : VDareWriter {
 
         return IndexLast;
         }
+
+    void MakePartial() {
+        var digest = Digest?.ComputeHash(Manifest);
+
+
+
+
+        Unprotected.PartialTree = [];
+        if (NextFrame == 0) {
+            
+            
+            }
+
+
+        }
+
+    long Apex() {
+        var count = NextFrame;
+        var mask = 1;
+
+
+        while (true) {
+            if (count == mask) { 
+                return count; 
+                }
+            count &= ~mask;
+            mask <<= 1;
+            }
+        }
+
+
+    bool IsApex() {
+        var count = NextFrame;
+        while (count > 0) {
+            if ((count & 1) == 1) {
+                return false;
+                }
+
+            count >>= 1;
+            }
+
+        return true;
+
+        }
+    void MakeHints() {
+
+        Unprotected.HintTree = [];
+        }
+
+
+    byte[] CombineDigests(byte[] first, byte[] second) {
+        Digest.CanReuseTransform.AssertTrue(NYI.Throw);
+
+        Digest.Initialize();
+        Digest.TransformBlock(first, 0, first.Length, first, 0);
+        Digest.TransformFinalBlock(second, 0, second.Length);
+        return Digest.Hash;
+        }
+
+
 
     /// <summary>
     /// Get the frame position.
@@ -520,7 +600,7 @@ public  class VDareSequence : VDareWriter {
             }
 
         if (StartToEntry.TryGetValue(Stream.NextFrame, out var entry)) {
-            Console.WriteLine($"  cached");
+            //Console.WriteLine($"  cached");
             Stream.NextFrame = entry.Start + entry.Length;
             return entry;
             }
@@ -547,7 +627,7 @@ public  class VDareSequence : VDareWriter {
     /// <returns></returns>
     public VDareEntryIndex? ReadPositionPrevious(long position) {
         if (EndToEntry.TryGetValue(position, out var entry)) {
-            Console.WriteLine($"  cached");
+            //Console.WriteLine($"  cached");
             return entry;
             }
 
@@ -558,10 +638,10 @@ public  class VDareSequence : VDareWriter {
 
 
     public VDareEntryIndex? ReadAt(long index) {
-        Console.WriteLine($"Read at {index}");
+        //Console.WriteLine($"Read at {index}");
 
         if (FrameIndexToEntry.TryGetValue(index, out var entry)) {
-            Console.WriteLine($"  cached");
+            //Console.WriteLine($"  cached");
             return entry;
             }
         if (index >= NextFrame) {
@@ -574,7 +654,7 @@ public  class VDareSequence : VDareWriter {
         entry = IndexLast;
         while (entry.Frame > index) {
             var prev = PreviousFrame(entry.Frame);
-            Console.WriteLine($"  prev {prev}");
+            //Console.WriteLine($"  prev {prev}");
 
 
             if (index > prev) {
@@ -583,7 +663,7 @@ public  class VDareSequence : VDareWriter {
             else {
                 entry = ReadPosition(entry.EarlEnvelope.UnsignedHeader.TreePosition ?? 0);
                 }
-            Console.WriteLine($"  entry {entry.Frame}");
+            //Console.WriteLine($"  entry {entry.Frame}");
 
             }
 

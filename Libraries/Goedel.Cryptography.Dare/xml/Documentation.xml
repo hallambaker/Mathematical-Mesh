@@ -3643,7 +3643,7 @@
             Partial list of tree digests starting with the leaf node up to the apex.
              </summary>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.Unprotected.FullTree">
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.HintTree">
              <summary>
             Full list of tree digests starting with the leaf node up to the apex and
             down to the root.

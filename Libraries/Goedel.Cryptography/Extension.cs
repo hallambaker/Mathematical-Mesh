@@ -28,11 +28,26 @@ namespace Goedel.Cryptography;
 
 /// <summary>Digest Modes</summary>
 public enum SignMode {
+
+    /// <summary>Do not compute any digest.</summary>
     None,
+
+    /// <summary>Compute the frame digest and sign the frame.</summary>
     Frame,
+
+    /// <summary>Compute the frame digest and a partial proof chain.</summary>
     Partial,
 
-    Tree
+    /// <summary>Compute the complete proof chain.</summary>
+    Tree,
+
+    /// <summary>Compute the frame digest and a partial proof chain. 
+    /// Sign only the frame.</summary>
+    FramePartial,
+
+    /// <summary>Compute the frame digest and the complete proof chain.
+    /// Sign both.</summary>
+    FrameTree
 
 
     }

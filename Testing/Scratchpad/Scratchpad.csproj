@@ -6,10 +6,9 @@
 	</PropertyGroup>
 	<Import Project="$(SolutionDir)Settings/MasterSettings.xml" />
 	<ItemGroup>
-		<ProjectReference Include="..\..\Libraries\Goedel.Test.Core\Goedel.Test.Core.csproj" />
 		<ProjectReference Include="..\..\Libraries\Goedel.Utilities\Goedel.Utilities.csproj" />
 		<ProjectReference Include="..\..\Libraries\Goedel.Test\Goedel.Test.csproj" />
-		<ProjectReference Include="..\Test.Cryptography.Dare\Test.Cryptography.Dare.csproj" />
+		<ProjectReference Include="..\Test.Cryptography.Earl\Test.Cryptography.Earl.csproj" />
 	</ItemGroup>
 		<ItemGroup>
 		<Folder Include="Test\" />

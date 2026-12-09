@@ -3830,6 +3830,26 @@
         <member name="T:Goedel.Cryptography.SignMode">
             <summary>Digest Modes</summary>
         </member>
+        <member name="F:Goedel.Cryptography.SignMode.None">
+            <summary>Do not compute any digest.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.SignMode.Frame">
+            <summary>Compute the frame digest and sign the frame.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.SignMode.Partial">
+            <summary>Compute the frame digest and a partial proof chain.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.SignMode.Tree">
+            <summary>Compute the complete proof chain.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.SignMode.FramePartial">
+            <summary>Compute the frame digest and a partial proof chain. 
+            Sign only the frame.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.SignMode.FrameTree">
+            <summary>Compute the frame digest and the complete proof chain.
+            Sign both.</summary>
+        </member>
         <member name="T:Goedel.Cryptography.ExtensionMethods">
             <summary>
             A general parking ground for methods converting from platform to

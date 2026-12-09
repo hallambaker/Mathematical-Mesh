@@ -56,13 +56,19 @@ partial class Program {
         //Trace.Listeners.Add(new GoedelTraceListener());
 
         Logger.LogInformation("Start test {time}", System.DateTime.Now);
+
+        
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(
+            false, true, 100, 10, false, true, false); // just test tree sig
+
+
         Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 10, false, false, true,10);
 
 
 
         Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 10, false, true, false);
 
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(false, true, 100, 10, false, true, true);
+
 
 
 
@@ -221,7 +227,7 @@ partial class Program {
 
         //GoedelProtocol.Test().TestEncodeDecode4();
         //TestDare.Test().EnvelopeSignAtomic();
-        TestDare.Test().EnvelopePlaintext();
+        //TestDare.Test().EnvelopePlaintext();
         //TestDare.Test().EnvelopePlaintextFixed();
         //TestDare.Test().EnvelopePlaintextVariable();
 

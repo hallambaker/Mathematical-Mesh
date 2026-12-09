@@ -211,8 +211,8 @@ public class GcmHandlerBase : Disposable {
         var nonceSpan = new Span<byte>(digest, KeyBytes, IvBytes);
 
 
-        Console.WriteLine($"key {keySpan.ToArray().ToStringBase16()}");
-        Console.WriteLine($"nonce {nonceSpan.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"key {keySpan.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"nonce {nonceSpan.ToArray().ToStringBase16()}");
 
         //var plaintextSpan = new ReadOnlySpan<byte>(plaintext);
         var associatedData = new ReadOnlySpan<byte>(AssociatedData);
@@ -228,13 +228,13 @@ public class GcmHandlerBase : Disposable {
         aes.Encrypt(nonceSpan, input, ciphertextSpan, tagSpan, associatedData);
 
 
-        Console.WriteLine($"digest {digest.ToStringBase16()}");
-        Console.WriteLine($"input {input.ToArray().ToStringBase16()}");
-        Console.WriteLine($"output {output.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"digest {digest.ToStringBase16()}");
+        //Console.WriteLine($"input {input.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"output {output.ToArray().ToStringBase16()}");
 
 
-        Console.WriteLine($"tag {tagSpan.ToArray().ToStringBase16()}");
-        Console.WriteLine($"ciphertext {ciphertextSpan.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"tag {tagSpan.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"ciphertext {ciphertextSpan.ToArray().ToStringBase16()}");
 
         //Console.WriteLine();
         }
@@ -251,8 +251,8 @@ public class GcmHandlerBase : Disposable {
                     Span<byte> output) {
 
         var digest = Shake256.HashData(kdfIn, IvBytes + KeyBytes);
-        Console.WriteLine($"digest {digest.ToStringBase16()}");
-        Console.WriteLine($"input {input.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"digest {digest.ToStringBase16()}");
+        //Console.WriteLine($"input {input.ToArray().ToStringBase16()}");
 
 
         if (Siv) {
@@ -266,12 +266,12 @@ public class GcmHandlerBase : Disposable {
         var keySpan = new ReadOnlySpan<byte>(digest, 0, KeyBytes);
         var nonceSpan = new Span<byte>(digest, KeyBytes, IvBytes);
 
-        Console.WriteLine($"key       {keySpan.ToArray().ToStringBase16()}");
-        Console.WriteLine($"nonce     {nonceSpan.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"key       {keySpan.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"nonce     {nonceSpan.ToArray().ToStringBase16()}");
 
         //var plaintextSpan = new ReadOnlySpan<byte>(plaintext);
         var associatedData = new ReadOnlySpan<byte>(AssociatedData);
-        Console.WriteLine($"ad        {associatedData.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"ad        {associatedData.ToArray().ToStringBase16()}");
 
         // outputs
         var ciphertext = input.Slice(SivBytes, output.Length);
@@ -279,15 +279,15 @@ public class GcmHandlerBase : Disposable {
 
 
 
-        Console.WriteLine($"tag        {tagSpan.ToArray().ToStringBase16()}");
-        Console.WriteLine($"ciphertext {ciphertext.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"tag        {tagSpan.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"ciphertext {ciphertext.ToArray().ToStringBase16()}");
 
         // Perform a single encrypt operation
         var aes = new AesGcm(keySpan, TagBytes);
         aes.Decrypt(nonceSpan, ciphertext, tagSpan, output, associatedData);
 
-        Console.WriteLine($"input {input.ToArray().ToStringBase16()}");
-        Console.WriteLine($"output {output.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"input {input.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"output {output.ToArray().ToStringBase16()}");
         }
     }
 
