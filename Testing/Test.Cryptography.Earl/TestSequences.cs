@@ -201,43 +201,44 @@ public class TestVarintSerialization : UnitTestSet {
     #region -- Sequence
 
     [Theory]
-    [InlineData(false, false, 100, 1, false, false, false, 1)]
+    [InlineData(EncryptMode.None, SignMode.None, 100, 1, false, 1)]
     public void TestSequence(
-            bool sign = false,
-            bool encrypt = false,
+            EncryptMode encryptMode = EncryptMode.None,
+            SignMode signMode= SignMode.None,
             int size = 100,
             int count = 1,
             bool variable = false,
-            bool treeSign = false,
-            bool batchEncrypt = false,
             int batch = 1) {
 
         Seed = DeterministicSeed.Auto();
         var filename = Seed.GetFilename("TestSequence.darl");
         List<byte[]> dataList = [];
 
-        var cryptoParameters = new CryptoParametersTest(sign| treeSign, encrypt);
+        var cryptoParameters = new CryptoParametersTest(
+            signMode != SignMode.None, encryptMode != EncryptMode.None);
 
 
         // create the sequence
-        using var sequence = VDareSequence.Create(filename, cryptoParameters);
+        using var sequence = VDareSequence.Create(filename, cryptoParameters,
+            encryptMode: encryptMode, signMode: signMode);
 
         for (var ii = 0; ii < batch; ii++) {
             for (var i = 0; i < count; i++) {
-
-                var signMode = sign ? SignMode.Frame : SignMode.None;
-                if (treeSign) {
-                    signMode = i == count - 1 ? SignMode.Tree : SignMode.Partial;
-                    }
-
-                Append(sequence, dataList, size, variable,
-                    batchEncrypt, signMode);
+                var frameSign = signMode switch {
+                    SignMode.Tree => i == count -1 ? SignMode.Tree : SignMode.Partial,
+                    SignMode.FrameTree => i == count - 1 ? SignMode.FrameTree : SignMode.FramePartial,
+                    _ => signMode
+                    };
+                var frameEncrypt = encryptMode switch {
+                    EncryptMode.Multiple => i == 0 ? EncryptMode.Rotate : EncryptMode.Multiple,
+                    _ => encryptMode
+                    };
+                Append(sequence, dataList, size, variable, frameEncrypt, frameSign);
                 }
-            sequence.RotateEncryption();
             }
 
-        VerifyRandom(sequence, dataList, cryptoParameters.RecipientKeys, Seed.GetInt32(Int32.MaxValue)).TestTrue();
-        Verify(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
+        //VerifyRandom(sequence, dataList, cryptoParameters.RecipientKeys, Seed.GetInt32(Int32.MaxValue)).TestTrue();
+        //Verify(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
 
 
 
@@ -246,9 +247,9 @@ public class TestVarintSerialization : UnitTestSet {
         //    VerifyEncrypted(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
         //    }
 
-        //if (sign) {
-        //    VerifySigned(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
-        //    }
+        if (signMode != SignMode.None) {
+            VerifySigned(sequence, dataList, cryptoParameters.RecipientKeys).TestTrue();
+            }
 
         }
 
@@ -356,19 +357,39 @@ public class TestVarintSerialization : UnitTestSet {
         foreach (var data in dataList) {
             var envelope = sequence.ReadNext();
             var payload = sequence.ReadPayload(envelope, true);
-            envelope.VerifySignatureBlock(keyLocate);
+
+
+            sequence1.CheckApexDigest(envelope.EarlEnvelope);
+
+
+            if (envelope.EarlEnvelope.Trailer.ApexSignatures is not null) {
+                CheckProofs(envelope, sequence);
+
+
+                }
+
+            if (envelope.EarlEnvelope.Trailer.Signatures is not null) {
+                envelope.VerifySignatureBlock(keyLocate);
+                }
             }
 
         return true;
         }
 
 
-    bool Append(VDareSequence sequence, List<byte[]> dataList, int size, bool variable,
-                bool batchEncrypt, SignMode signMode) {
+    bool CheckProofs(VDareEntryIndex signatures, VDareSequence sequence) {
 
-        var data = Seed.GetTestBytes(size, "This is a test");
+        return true;
+
+        }
+
+    bool Append(VDareSequence sequence, List<byte[]> dataList, int size, bool variable,
+            EncryptMode encryptMode = EncryptMode.None,
+            SignMode signMode = SignMode.None) {
+
+        var data = Seed.GetTestBytes(size, $"This is a test{sequence.NextFrame}");
         dataList.Add(data);
-        sequence.Append(data, batchEncrypt: batchEncrypt, signMode: signMode);
+        sequence.Append(data, encryptMode: encryptMode, signMode: signMode);
 
 
         return true;

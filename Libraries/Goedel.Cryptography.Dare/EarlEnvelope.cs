@@ -36,14 +36,21 @@ public record EarlEnvelope (
     /// <summary>The payload value.</summary>
     public byte[] Payload { get; set; } = Payload;
 
-
+    /// <summary>The envelope trailer.</summary>
     public Unprotected Trailer { get; set; } = Trailer;
 
+    /// <summary>Erase the envelope payload.</summary>
+    /// <returns>The salt value to be used in place of the salt.</returns>
     public byte[] Erase() {
 
         return UnsignedHeader?.Erase();
 
         }
+
+
+
+
+
 
     }
 
@@ -56,19 +63,18 @@ public partial class Unprotected {
 
 
 
-
-    public IChunk? GetUnwrapper(IKeyLocate keyLocate, byte[]? salt) {
+    /// <summary>Return a payload decryption instance.</summary>
+    /// <param name="keyLocate">Key collection to be used to decode the key identifier.</param>
+    /// <returns>The decryption instance.</returns>
+    public IChunk? GetUnwrapper(IKeyLocate keyLocate) {
         if (EncryptionAlgorithm is null) {
             return null;
             }
 
-        salt ??= Salt;
-
-        salt.AssertNotNull(ItemErased.Throw);
+        Salt.AssertNotNull(ItemErased.Throw);
 
         var encryptId = EncryptionAlgorithm.ToCryptoAlgorithmID();
-
-        
+              
 
 
         var key = keyLocate.Decrypt(Recipients, encryptId);
@@ -78,7 +84,7 @@ public partial class Unprotected {
         //Console.WriteLine($"Key {key.ToStringBase16FormatHex()}");
         //Console.WriteLine($"Salt {salt.ToStringBase16FormatHex()}");
 
-        return new GcmUnwrapperChunked(key, salt, encryptId, chunk);
+        return new GcmUnwrapperChunked(key, Salt, encryptId, chunk);
 
         }
 

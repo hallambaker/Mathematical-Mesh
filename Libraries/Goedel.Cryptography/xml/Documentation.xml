@@ -3850,6 +3850,32 @@
             <summary>Compute the frame digest and the complete proof chain.
             Sign both.</summary>
         </member>
+        <member name="T:Goedel.Cryptography.EncryptMode">
+            <summary>Encryption mode</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.EncryptMode.None">
+            <summary>Do not encrypt.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.EncryptMode.Zero">
+            <summary>Encrypt frames under a primary key of all zeros with a random salt. This
+            allows frames to be erased by overwriting the salt while allowing keyless access
+            to other frames.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.EncryptMode.Single">
+            <summary>Encrypt all frames under a primary key specificed by a key exchange
+            in frame zero.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.EncryptMode.Multiple">
+            <summary>Encrypt every frame under a primary key specified in the current or 
+            pervious frame. This allows for key rotation and for a party that has only the
+            encryption key to append frames to a sequence.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.EncryptMode.Rotate">
+            <summary>Encrypt this frame under a fresh key exchange.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.EncryptMode.Frame">
+            <summary>Encrypt each frame under a fresh key exchange</summary>
+        </member>
         <member name="T:Goedel.Cryptography.ExtensionMethods">
             <summary>
             A general parking ground for methods converting from platform to

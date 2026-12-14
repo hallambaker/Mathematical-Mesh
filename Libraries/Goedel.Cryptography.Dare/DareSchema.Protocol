@@ -499,9 +499,18 @@
 			Tag "dig"
 			Description
 				|The digest algorithm to be used to compute the payload digest.
+
 		Binary PayloadDigest
 			Description
 				|Digest of the payload under the digest algorithm (optional)
+		Binary FrameDigest
+			Description
+				|Digest of the payload under the digest algorithm (optional)
+		Binary ApexDigest
+			Description
+				|Digest of the payload under the digest algorithm (optional)
+
+
 		Binary Manifest
 			Description
 				|Manifest digest value. If present, specifies the digest of the concatenation of
@@ -527,7 +536,7 @@
 			Multiple
 
 
-		Binary PartialTree
+		Binary ProofTree
 			Multiple
 			Description
 				|Partial list of tree digests starting with the leaf node up to the apex.

@@ -3615,6 +3615,16 @@
             Digest of the payload under the digest algorithm (optional)
              </summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.FrameDigest">
+             <summary>
+            Digest of the payload under the digest algorithm (optional)
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.ApexDigest">
+             <summary>
+            Digest of the payload under the digest algorithm (optional)
+             </summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.Unprotected.Manifest">
              <summary>
             Manifest digest value. If present, specifies the digest of the concatenation of
@@ -3638,7 +3648,7 @@
             <summary>
             </summary>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.Unprotected.PartialTree">
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.ProofTree">
              <summary>
             Partial list of tree digests starting with the leaf node up to the apex.
              </summary>
@@ -8464,11 +8474,11 @@
         <member name="P:Goedel.Cryptography.Dare.VDareSequence.FrameFirst">
             <summary>The first frame in the sequence.</summary>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.VDareSequence.StartEntries">
-            <summary>The first byte of the sequence entries (after the first frame).</summary>
-        </member>
         <member name="P:Goedel.Cryptography.Dare.VDareSequence.FrameLast">
             <summary>The last frame in the sequence.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareSequence.StartEntries">
+            <summary>The first byte of the sequence entries (after the first frame).</summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.VDareSequence.Stream">
             <summary>The underlying stream.</summary>
@@ -8492,7 +8502,7 @@
             <param name="stream">The stream for reads and appends.</param>
             <param name="dataEncoding">The data encoding for control blocks.</param>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Create(System.String,Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.EarlSequenceIndexType)">
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Create(System.String,Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.EarlSequenceIndexType,Goedel.Cryptography.EncryptMode,Goedel.Cryptography.SignMode)">
             <summary>Create a new sequence with file name <paramref name="fileName"/> and of
             type <paramref name="typeIdentifier"/>.</summary>
             <param name="fileName">The file type.</param>
@@ -8504,13 +8514,13 @@
             <param name="fileName">The file type.</param>
             <returns>The <see cref="T:Goedel.Cryptography.Dare.VDareSequence"/> instance.</returns>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareSequence.WriteInitial(Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta)">
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.WriteInitial(Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.EncryptMode,Goedel.Cryptography.SignMode)">
             <summary>Write the initial sequence record.</summary>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.RotateEncryption">
             <summary>Rotate the encryption keys</summary>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Append(System.Byte[],Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,System.Boolean,System.Boolean,Goedel.Cryptography.SignMode)">
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Append(System.Byte[],Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,System.Boolean,Goedel.Cryptography.EncryptMode,Goedel.Cryptography.SignMode)">
             <summary>Append the entry data <paramref name="entry"/> to the sequence
             with content metadata <paramref name="contentMeta"/>.</summary>
             <param name="entry">The payload to add.</param>

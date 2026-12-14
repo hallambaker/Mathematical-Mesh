@@ -20,7 +20,7 @@
 //  THE SOFTWARE.
 //  
 //  
-//  This file was automatically generated at 12/9/2026 5:20:39 PM
+//  This file was automatically generated at 12/11/2026 5:45:06 PM
 //   
 //  Changes to this file may be overwritten without warning
 //  
@@ -1837,6 +1837,20 @@ public partial class Unprotected : Dare {
 	public virtual byte[]?					PayloadDigest  {get; set;} //
 
     /// <summary>
+    ///Digest of the payload under the digest algorithm (optional)
+    /// </summary>
+
+	[JsonPropertyName("FrameDigest")]
+	public virtual byte[]?					FrameDigest  {get; set;} //
+
+    /// <summary>
+    ///Digest of the payload under the digest algorithm (optional)
+    /// </summary>
+
+	[JsonPropertyName("ApexDigest")]
+	public virtual byte[]?					ApexDigest  {get; set;} //
+
+    /// <summary>
     ///Manifest digest value. If present, specifies the digest of the concatenation of
     ///the digest algorithm OID, the content metadata and the payload digest. (optional)
     /// </summary>
@@ -1870,8 +1884,8 @@ public partial class Unprotected : Dare {
     ///Partial list of tree digests starting with the leaf node up to the apex.
     /// </summary>
 
-	[JsonPropertyName("PartialTree")]
-	public virtual List<byte[]>?					PartialTree  {get; set;}
+	[JsonPropertyName("ProofTree")]
+	public virtual List<byte[]>?					ProofTree  {get; set;}
     /// <summary>
     ///Full list of tree digests starting with the leaf node up to the apex and
     ///down to the root.
@@ -1956,6 +1970,12 @@ public partial class Unprotected : Dare {
 		new PropertyBinary ("PayloadDigest", 
 					(data, value) => {(data as Unprotected).PayloadDigest = value;}, 
 					data => (data as Unprotected).PayloadDigest ),
+		new PropertyBinary ("FrameDigest", 
+					(data, value) => {(data as Unprotected).FrameDigest = value;}, 
+					data => (data as Unprotected).FrameDigest ),
+		new PropertyBinary ("ApexDigest", 
+					(data, value) => {(data as Unprotected).ApexDigest = value;}, 
+					data => (data as Unprotected).ApexDigest ),
 		new PropertyBinary ("Manifest", 
 					(data, value) => {(data as Unprotected).Manifest = value;}, 
 					data => (data as Unprotected).Manifest ),
@@ -1974,9 +1994,9 @@ public partial class Unprotected : Dare {
 					(data, value) => {(data as Unprotected).ApexSignatures = value as List<EarlSignature>;}, 
 					data => (data as Unprotected).ApexSignatures,
 					false, ()=>new  List<EarlSignature>(), ()=>new EarlSignature()),
-		new PropertyListBinary ("PartialTree", 
-					(data, value) => {(data as Unprotected).PartialTree = value;}, 
-					data => (data as Unprotected).PartialTree ),
+		new PropertyListBinary ("ProofTree", 
+					(data, value) => {(data as Unprotected).ProofTree = value;}, 
+					data => (data as Unprotected).ProofTree ),
 		new PropertyListBinary ("HintTree", 
 					(data, value) => {(data as Unprotected).HintTree = value;}, 
 					data => (data as Unprotected).HintTree ),
@@ -2019,22 +2039,24 @@ public partial class Unprotected : Dare {
 			new() {
 			{ "dig", _properties [0]},
 			{ "PayloadDigest", _properties [1]},
-			{ "Manifest", _properties [2]},
-			{ "enc", _properties [3]},
-			{ "signs", _properties [4]},
-			{ "sigs", _properties [5]},
-			{ "apex", _properties [6]},
-			{ "PartialTree", _properties [7]},
-			{ "HintTree", _properties [8]},
-			{ "recipients", _properties [9]},
-			{ "Frame", _properties [10]},
-			{ "Salt", _properties [11]},
-			{ "Malt", _properties [12]},
-			{ "Chunk", _properties [13]},
-			{ "TreePosition", _properties [14]},
-			{ "IndexPosition", _properties [15]},
-			{ "ExchangePosition", _properties [16]},
-			{ "SequenceIndex", _properties [17]}}, __Tag,
+			{ "FrameDigest", _properties [2]},
+			{ "ApexDigest", _properties [3]},
+			{ "Manifest", _properties [4]},
+			{ "enc", _properties [5]},
+			{ "signs", _properties [6]},
+			{ "sigs", _properties [7]},
+			{ "apex", _properties [8]},
+			{ "ProofTree", _properties [9]},
+			{ "HintTree", _properties [10]},
+			{ "recipients", _properties [11]},
+			{ "Frame", _properties [12]},
+			{ "Salt", _properties [13]},
+			{ "Malt", _properties [14]},
+			{ "Chunk", _properties [15]},
+			{ "TreePosition", _properties [16]},
+			{ "IndexPosition", _properties [17]},
+			{ "ExchangePosition", _properties [18]},
+			{ "SequenceIndex", _properties [19]}}, __Tag,
 		() => new Unprotected(), () => [], () => [], null, Generic: false);
 
 

@@ -23,7 +23,21 @@ using Goedel.Cryptography.Nist;
 
 namespace Goedel.Cryptography.Dare;
 
-
+/// <summary>Intern the specified frame parameters and return a new
+/// <see cref="VDareEntryIndex"/>.</summary>
+/// <param name="start">Firat byte of the frame (including the frame 
+/// length specifier).</param>
+/// <param name="length">Length of the frame in bytes (including the 
+/// frame length specifiers).</param>
+/// <param name="payloadStart">First byte of the payload (excluding the
+/// length specifier)</param>
+/// <param name="payloadLength">Length of the payload in bytes (excluding the
+/// length specifier)</param>
+/// <param name="unprotected">The parsed unprotected header.</param>
+/// <param name="contentMeta">The parsed signed header.</param>
+/// <param name="trailer">The parsed trailer.</param>
+/// <param name="payload">The payload (optional).</param>
+/// <returns>The entry index.</returns>
 public delegate VDareEntryIndex InternDelegate(
         long start,
         long length,
@@ -75,7 +89,15 @@ public record VDareEntryIndex(
     public byte[] ContentMetadataBytes { get; set; } = null;
 
 
-
+    /// <summary>Verify the signature block on the frame.</summary>
+    /// <param name="keyLocate">Key collection used to resolve the key
+    /// identifier in the signature.</param>
+    /// <param name="checkPayload">If true, check the envelope payload
+    /// matches the payload digest specified.</param>
+    /// <returns>True if and only if the signature verified.</returns>
+    /// <exception cref="NoDigest">The signature could not be checked because
+    /// <paramref name="checkPayload"/> was true and the payload digest 
+    /// had not been computed.</exception>
     public bool VerifySignatureBlock(IKeyLocate keyLocate, bool checkPayload = true) {
 
         var signatures = EarlEnvelope.Trailer.Signatures ?? EarlEnvelope.UnsignedHeader.Signatures;
@@ -115,6 +137,10 @@ public record VDareEntryIndex(
         return true;
         }
 
+
+
+
+
     private void GetManifest() {
         if (Manifest is not null) {
             return;
@@ -129,6 +155,11 @@ public record VDareEntryIndex(
 
         Manifest = VDareEnvelopeWriter.GetManifest(digestId, metadataDigest, PayloadDigest);
         }
+
+
+
+
+
 
     }
 

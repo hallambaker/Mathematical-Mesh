@@ -217,7 +217,7 @@ public class GcmHandlerBase : Disposable {
         //var plaintextSpan = new ReadOnlySpan<byte>(plaintext);
         var associatedData = new ReadOnlySpan<byte>(AssociatedData);
 
-        Console.WriteLine($"ad {associatedData.ToArray().ToStringBase16()}");
+        //Console.WriteLine($"ad {associatedData.ToArray().ToStringBase16()}");
 
         // outputs
         var ciphertextSpan = output.Slice(SivBytes, input.Length);

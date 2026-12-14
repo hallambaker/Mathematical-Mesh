@@ -52,6 +52,34 @@ public enum SignMode {
 
     }
 
+/// <summary>Encryption mode</summary>
+public enum EncryptMode {
+
+    /// <summary>Do not encrypt.</summary>
+    None,
+
+    /// <summary>Encrypt frames under a primary key of all zeros with a random salt. This
+    /// allows frames to be erased by overwriting the salt while allowing keyless access
+    /// to other frames.</summary>
+    Zero,
+
+    /// <summary>Encrypt all frames under a primary key specificed by a key exchange
+    /// in frame zero.</summary>
+    Single,
+
+    /// <summary>Encrypt every frame under a primary key specified in the current or 
+    /// pervious frame. This allows for key rotation and for a party that has only the
+    /// encryption key to append frames to a sequence.</summary>
+    Multiple,
+
+    /// <summary>Encrypt this frame under a fresh key exchange.</summary>
+    Rotate,
+
+    /// <summary>Encrypt each frame under a fresh key exchange</summary>
+    Frame
+
+    }
+
 
 /// <summary>
 /// A general parking ground for methods converting from platform to

@@ -282,7 +282,11 @@ public static partial class AlgorithmID {
         return Result;
         }
 
-
+    /// <summary>Returns the key size for the specified algorithm</summary>
+    /// <param name="id">The algorithm</param>
+    /// <returns>The key size.</returns>
+    /// <exception cref="InvalidAlgorithm">The operation is not supported
+    /// for this algorithm</exception>
     public static int KeySize(this CryptoAlgorithmId id) => id switch {
         CryptoAlgorithmId.AES256GCM => 256,
         CryptoAlgorithmId.AES256OCB => 256,
@@ -293,9 +297,14 @@ public static partial class AlgorithmID {
         CryptoAlgorithmId.AES128GCM => 128,
         CryptoAlgorithmId.AES128OCB => 128,
 
-        _ => throw new NYI()
+        _ => throw new InvalidAlgorithm()
         };
 
+    /// <summary>Returns the key size for the specified algorithm</summary>
+    /// <param name="id">The algorithm</param>
+    /// <returns>The key size.</returns>
+    /// <exception cref="InvalidAlgorithm">The operation is not supported
+    /// for this algorithm</exception>
     public static int TagSize(this CryptoAlgorithmId id) => id switch {
         CryptoAlgorithmId.AES256GCM => 128,
         CryptoAlgorithmId.AES256OCB => 128,
@@ -306,9 +315,14 @@ public static partial class AlgorithmID {
         CryptoAlgorithmId.AES128GCM => 128,
         CryptoAlgorithmId.AES128OCB => 128,
 
-        _ => throw new NYI()
+        _ => throw new InvalidAlgorithm()
         };
 
+    /// <summary>Returns the key size for the specified algorithm</summary>
+    /// <param name="id">The algorithm</param>
+    /// <returns>The key size.</returns>
+    /// <exception cref="InvalidAlgorithm">The operation is not supported
+    /// for this algorithm</exception>
     public static int IVSize(this CryptoAlgorithmId id) => id switch {
         CryptoAlgorithmId.AES256GCM => 96,
         CryptoAlgorithmId.AES256OCB => 96,
@@ -319,6 +333,6 @@ public static partial class AlgorithmID {
         CryptoAlgorithmId.AES128GCM => 96,
         CryptoAlgorithmId.AES128OCB => 96,
 
-        _ => throw new NYI()
+        _ => throw new InvalidAlgorithm()
         };
     }

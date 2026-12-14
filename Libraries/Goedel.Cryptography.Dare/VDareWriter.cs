@@ -50,7 +50,8 @@ public class VDareWriter : Disposable {
 
     protected SignMode SignMode { get; set; } = SignMode.Frame;
 
-    protected bool SignFrame { get; set; } = false;
+    protected EncryptMode EncryptMode { get; set; } = EncryptMode.Frame;
+
     protected bool Encrypt { get; set; } = false;
 
     protected HashAlgorithm? Digest { get; set; } = null;
@@ -88,7 +89,9 @@ public class VDareWriter : Disposable {
             CryptoAlgorithmId encryptionId = CryptoAlgorithmId.Default,
             byte[] key = null,
             byte[]? salt = null,
-            int chunkSize = 4096, bool batchEncrypt = false, SignMode signMode = SignMode.Frame) {
+            int chunkSize = 4096, 
+            EncryptMode encryptMode = EncryptMode.None,
+            SignMode signMode = SignMode.Frame) {
 
         ContentMeta = contentMeta;
         Unprotected = unprotected;
@@ -156,20 +159,23 @@ public class VDareWriter : Disposable {
                 EncryptionId : CryptoAlgorithmId.AES256GCM;
 
             // set up the encoder
-            if (batchEncrypt) {
-                if (Key is null) {
-                    // Do not have a batched key exchange, perform one and save context for later.
-                    GcmWrapperChunked = new GcmWrapperChunked(algorithm: EncryptionId, chunkSize: chunkSize);
-                    Key = GcmWrapperChunked.Key;
+            if (encryptMode == EncryptMode.Rotate |
+                    (encryptMode == EncryptMode.Multiple & Key is null) |
+                    (encryptMode == EncryptMode.Single & Unprotected.Frame == 0)) {
+
+                // Do not have a batched key exchange, perform one and save context for later.
+                GcmWrapperChunked = new GcmWrapperChunked(algorithm: EncryptionId, chunkSize: chunkSize);
+                Key = GcmWrapperChunked.Key;
+
+                if (Unprotected.Frame != 0) {
+                    // add the exchange position unless this is the first frame.
                     ExchangePosition = Unprotected.Frame;
                     }
-
-                else {
-                    // use the existing batched key
-                    GcmWrapperChunked = new GcmWrapperChunked(key:Key, algorithm: EncryptionId, chunkSize: chunkSize);
-                    Unprotected.ExchangePosition = ExchangePosition;
-                    }
-                
+                }
+            else if (encryptMode == EncryptMode.Multiple) {
+                // use the existing batched key
+                GcmWrapperChunked = new GcmWrapperChunked(key: Key, algorithm: EncryptionId, chunkSize: chunkSize);
+                Unprotected.ExchangePosition = ExchangePosition;
                 }
             else {
                 GcmWrapperChunked = new GcmWrapperChunked(algorithm: EncryptionId, chunkSize: chunkSize);
@@ -255,7 +261,7 @@ public class VDareWriter : Disposable {
         return trailerBytes.Length;
         }
 
-    protected void MakeTrailer() {
+    protected virtual void MakeTrailer() {
         if (PayloadDigest is not null) {
             Trailer ??= new();
             Manifest ??= GetManifest(DigestId, MetadataDigest, PayloadDigest, Malt);

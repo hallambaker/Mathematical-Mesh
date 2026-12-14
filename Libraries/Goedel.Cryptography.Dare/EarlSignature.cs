@@ -58,4 +58,14 @@ public partial class EarlSignature {
         (Value, _) = key.SignManifest(manifest);
         }
 
+
+
+    public bool Verify(byte[] manifest) {
+
+
+        throw new NYI();
+        }
+
+
+
     }
