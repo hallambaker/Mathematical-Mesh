@@ -82,6 +82,27 @@
             <param name="id">The Goedel Algorithm identifier.</param>
             <returns>The corresponding .Net algorithm name.</returns>
         </member>
+        <member name="M:Goedel.Cryptography.AlgorithmID.KeySize(Goedel.Cryptography.CryptoAlgorithmId)">
+            <summary>Returns the key size for the specified algorithm</summary>
+            <param name="id">The algorithm</param>
+            <returns>The key size.</returns>
+            <exception cref="T:Goedel.Cryptography.InvalidAlgorithm">The operation is not supported
+            for this algorithm</exception>
+        </member>
+        <member name="M:Goedel.Cryptography.AlgorithmID.TagSize(Goedel.Cryptography.CryptoAlgorithmId)">
+            <summary>Returns the key size for the specified algorithm</summary>
+            <param name="id">The algorithm</param>
+            <returns>The key size.</returns>
+            <exception cref="T:Goedel.Cryptography.InvalidAlgorithm">The operation is not supported
+            for this algorithm</exception>
+        </member>
+        <member name="M:Goedel.Cryptography.AlgorithmID.IVSize(Goedel.Cryptography.CryptoAlgorithmId)">
+            <summary>Returns the key size for the specified algorithm</summary>
+            <param name="id">The algorithm</param>
+            <returns>The key size.</returns>
+            <exception cref="T:Goedel.Cryptography.InvalidAlgorithm">The operation is not supported
+            for this algorithm</exception>
+        </member>
         <member name="T:Goedel.Cryptography.Algorithms.CurveEdwards25519">
             <summary>
             Edwards Curve [x^2 = (y^2 - 1) / (d y^2 + 1) (mod p)] for 2^255-19

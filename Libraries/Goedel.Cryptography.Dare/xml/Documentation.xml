@@ -3739,6 +3739,11 @@
             <summary>Return a shallow copy of the header</summary>
             <returns></returns>
         </member>
+        <member name="M:Goedel.Cryptography.Dare.Unprotected.GetUnwrapper(Goedel.Cryptography.IKeyLocate)">
+            <summary>Return a payload decryption instance.</summary>
+            <param name="keyLocate">Key collection to be used to decode the key identifier.</param>
+            <returns>The decryption instance.</returns>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.Unprotected.Erase">
             <summary></summary>
         </member>
@@ -4051,6 +4056,13 @@
         </member>
         <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Payload">
             <summary>The payload value.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlEnvelope.Trailer">
+            <summary>The envelope trailer.</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.EarlEnvelope.Erase">
+            <summary>Erase the envelope payload.</summary>
+            <returns>The salt value to be used in place of the salt.</returns>
         </member>
         <member name="T:Goedel.Cryptography.Dare.EarlSet">
             <summary>
@@ -8124,6 +8136,23 @@
         <member name="M:Goedel.Cryptography.Dare.VDareCatalog`1.GetEnumerator">
             <inheritdoc/>
         </member>
+        <member name="T:Goedel.Cryptography.Dare.InternDelegate">
+            <summary>Intern the specified frame parameters and return a new
+            <see cref="T:Goedel.Cryptography.Dare.VDareEntryIndex"/>.</summary>
+            <param name="start">Firat byte of the frame (including the frame 
+            length specifier).</param>
+            <param name="length">Length of the frame in bytes (including the 
+            frame length specifiers).</param>
+            <param name="payloadStart">First byte of the payload (excluding the
+            length specifier)</param>
+            <param name="payloadLength">Length of the payload in bytes (excluding the
+            length specifier)</param>
+            <param name="unprotected">The parsed unprotected header.</param>
+            <param name="contentMeta">The parsed signed header.</param>
+            <param name="trailer">The parsed trailer.</param>
+            <param name="payload">The payload (optional).</param>
+            <returns>The entry index.</returns>
+        </member>
         <member name="T:Goedel.Cryptography.Dare.VDareEntryIndex">
             <summary>Index of entry in a DARE Sequence.</summary>
             <param name="Frame">The frame number.</param>
@@ -8172,6 +8201,17 @@
         </member>
         <member name="P:Goedel.Cryptography.Dare.VDareEntryIndex.ContentMetadataBytes">
             <summary>The payload value.</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareEntryIndex.VerifySignatureBlock(Goedel.Cryptography.IKeyLocate,System.Boolean)">
+            <summary>Verify the signature block on the frame.</summary>
+            <param name="keyLocate">Key collection used to resolve the key
+            identifier in the signature.</param>
+            <param name="checkPayload">If true, check the envelope payload
+            matches the payload digest specified.</param>
+            <returns>True if and only if the signature verified.</returns>
+            <exception cref="T:Goedel.Cryptography.NoDigest">The signature could not be checked because
+            <paramref name="checkPayload"/> was true and the payload digest 
+            had not been computed.</exception>
         </member>
         <member name="T:Goedel.Cryptography.Dare.VDareEntryIndex`1">
             <summary>Typed tndex of entry in a DARE Sequence.</summary>
@@ -8514,6 +8554,23 @@
             <param name="fileName">The file type.</param>
             <returns>The <see cref="T:Goedel.Cryptography.Dare.VDareSequence"/> instance.</returns>
         </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Intern(System.Int64,System.Int64,System.Int64,System.Int64,Goedel.Cryptography.Dare.Unprotected,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Byte[])">
+            <summary>Intern the specified frame parameters and return a new
+            <see cref="T:Goedel.Cryptography.Dare.VDareEntryIndex"/>.</summary>
+            <param name="start">Firat byte of the frame (including the frame 
+            length specifier).</param>
+            <param name="length">Length of the frame in bytes (including the 
+            frame length specifiers).</param>
+            <param name="payloadStart">First byte of the payload (excluding the
+            length specifier)</param>
+            <param name="payloadLength">Length of the payload in bytes (excluding the
+            length specifier)</param>
+            <param name="unprotected">The parsed unprotected header.</param>
+            <param name="contentMeta">The parsed signed header.</param>
+            <param name="trailer">The parsed trailer.</param>
+            <param name="payload">The payload (optional).</param>
+            <returns>The entry index.</returns>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.WriteInitial(Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.EncryptMode,Goedel.Cryptography.SignMode)">
             <summary>Write the initial sequence record.</summary>
         </member>
@@ -8527,6 +8584,15 @@
             <param name="contentMeta">Content metadata.</param>
             <param name="index">If true, index the entry.</param>
             <returns>The entry index for the added envelope.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.GetFrameSignature(Goedel.Cryptography.Dare.VDareEntryIndex,Goedel.Cryptography.Dare.VDareEntryIndex,System.String)">
+            <summary>Return a complete signature for the frame <paramref name="frame"/></summary>
+            <param name="frame">The frame to return the signature for.</param>
+            <param name="signer">Frame containing the signature to be used.</param>
+            <param name="keyIdentifier">Identifier of the key to return the 
+            signature for.</param>
+            <returns></returns>
+            <exception cref="T:Goedel.Utilities.NYI"></exception>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.GetFramePosition(System.Int64)">
             <summary>
@@ -8648,6 +8714,9 @@
             </summary>
             <param name="stream">The stream for reads and appends.</param>
             <param name="dataEncoding">The data encoding for control blocks.</param>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence`1.Intern(System.Int64,System.Int64,System.Int64,System.Int64,Goedel.Cryptography.Dare.Unprotected,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Byte[])">
+            <inheritdoc/>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence`1.ReadInitial">
             <summary>Read the initial sequence record.</summary>

@@ -275,6 +275,8 @@ public  class VDareSequence : VDareWriter {
         MakeTrailer();
 
         var frame = new EarlEnvelope(Unprotected, contentMeta, Trailer, payload);
+        DumpFrame(frame);
+
 
         IndexLast = Stream.Append(Unprotected, contentMeta, payload, Trailer);
         IndexLast.EarlEnvelope = frame;
@@ -310,20 +312,38 @@ public  class VDareSequence : VDareWriter {
                 Trailer.ApexSignatures.Add(signer);
                 }
             }
-        Console.WriteLine($"Frames {NextFrame-1} Apex {Apex()} Hints {HintsTree.Count} Digest " +
-            $"{FrameDigest.ToStringBase16FormatHex()}\nApex {ApexDigest.ToStringBase16FormatHex()}");
-        foreach (var hint in HintsTree) {
-            Console.WriteLine($"Hint {hint[0]:x2}");
+        //Console.WriteLine($"Frames {NextFrame-1} Apex {Apex()} Hints {HintsTree.Count} Digest " +
+        //    $"{FrameDigest.ToStringBase16FormatHex()}\nApex {ApexDigest.ToStringBase16FormatHex()}");
+        //foreach (var hint in HintsTree) {
+        //    Console.WriteLine($"Hint {hint[0]:x2}");
             
-            }
-        foreach (var hint in Unprotected.ProofTree) {
-            Console.WriteLine($"Proof {hint[0]:x2}");
+        //    }
+        //foreach (var hint in Unprotected.ProofTree) {
+        //    Console.WriteLine($"Proof {hint[0]:x2}");
 
-            }
+        //    }
 
         }
 
 
+
+    static void DumpFrame(EarlEnvelope envelope) {
+        Console.WriteLine($"Frame {envelope.UnsignedHeader.Frame}");
+        DumpDigest("FrameDigest", envelope.Trailer.FrameDigest);
+        var proof = envelope.Trailer.ProofTree;
+        Console.Write("Proof");
+        foreach (var entry in proof) {
+            Console.Write($"{entry.ToStringBase16FormatHex(length: 16)}");
+            //DumpDigest("  Proof", entry);
+
+            }
+        Console.WriteLine();
+        DumpDigest("ApexDigest", envelope.Trailer.ApexDigest);
+
+        Console.WriteLine();
+        }
+
+    static void DumpDigest(string tag, byte[] bytes) => Console.WriteLine($"{tag,-10} {bytes.ToStringBase16FormatHex(length:16)}");
 
 
 
@@ -334,20 +354,19 @@ public  class VDareSequence : VDareWriter {
 
 
 
-        Unprotected.ProofTree = [];
-
 
         if (NextFrame == 1) {
             ApexDigest = FrameDigest;
             Trailer.ApexDigest = ApexDigest;
+            Trailer.ProofTree = [];
             return;
             }
 
+        var proofTree = new List<byte[]>();
 
-
-        var lastProof = FrameLast.UnsignedHeader.ProofTree;
+        var lastProof = FrameLast.Trailer.ProofTree;
         var lastApex = FrameLast.Trailer.ApexDigest;
-        var previous = FrameLast.Trailer.FrameDigest;
+        var left = FrameLast.Trailer.FrameDigest;
 
 
         ulong index = (ulong)NextFrame - 1;
@@ -355,34 +374,63 @@ public  class VDareSequence : VDareWriter {
 
         // Process the first bit, this is against the prior frame digest.
         var apex = FrameDigest;
+        var prior = 0;
         var bit = (index & mask) > 0;
+        var uncarry = true;
+
         if (bit) {
-            apex = CombineDigests(FrameDigest, apex);
-            Unprotected.ProofTree.Add(FrameDigest);
+            apex = AddProof(proofTree, left, FrameDigest, true);
+            uncarry = false;
+            }
+        else {
+            apex = FrameDigest;
+
+            var xLeft = Prior(lastProof, lastApex, prior++);
+            left = AddProof(proofTree, xLeft, left, false);
+
+
+            uncarry = true;
             }
         index &= ~mask;
         mask <<= 1;
 
         // Process successive bits
-        bool carry = true;
-        var prior = 0;
+        bool carry = bit;
+
+
         while (index > 0) {
             bit = (index & mask) > 0;
-            Console.Write($"Index {index:B8} ");
-            if (bit & carry) {
-                Console.WriteLine($"Carry {mask:B8}");
-                var priorDigest = Prior(lastProof, lastApex, prior++);
-                apex = CombineDigests(priorDigest, apex);
+            Console.WriteLine($"Index {index:B8} bit {bit}");
+            if (bit) {
+                //if (uncarry) {
+                //    proofTree.Add(previous);
+                //    uncarry = false;
+                //    }
+                if (uncarry) {
+                    DumpDigest("Left Tree", left);
+                    apex = AddProof(proofTree, left, apex, true);
+                    uncarry = false;
+                    }
+                else if (carry) {
+                    Console.WriteLine($"Carry {mask:B8}");
+                    left = Prior(lastProof, lastApex, prior++);
+                    apex = AddProof(proofTree, left, apex, true);
+                    }
+                else {
+                    Console.WriteLine($"Set   {mask:B8}");
+                    left = Prior(lastProof, lastApex, prior++);
+                    apex = AddProof(proofTree, left, apex, true);
 
+                    }
                 }
-            else if (bit) {
-                Console.WriteLine($"Set   {mask:B8}");
-                var priorDigest = Prior(lastProof, lastApex, prior++);
-                apex = CombineDigests(priorDigest, apex);
-                Unprotected.ProofTree.Add(priorDigest);
-                }
+
             else {
                 Console.WriteLine($"Unset  {mask:B8}");
+
+                if (uncarry) {
+                    var xLeft = Prior(lastProof, lastApex, prior++);
+                    left = AddProof(proofTree, xLeft, left, false);
+                    }
 
                 carry = false;
                 }
@@ -391,11 +439,32 @@ public  class VDareSequence : VDareWriter {
             mask <<= 1;
             }
 
+        //if (last) {
+        //    proofTree.Add(previous);
+        //    }
+
         //ApexDigest = [(byte)(NextFrame + 9)];
         ApexDigest = apex;
         Trailer.ApexDigest = ApexDigest;
-
+        Trailer.ProofTree = proofTree;
         }
+
+
+    byte[] AddProof(List<byte[]> proofTree, byte[] left, byte[] right, bool add) {
+
+        if (add) {
+            proofTree.Add(left);
+            Console.Write ("+++ ");
+            }
+
+
+        var result = CombineDigests(left, right);
+
+        Console.WriteLine($"Combine {left.ToStringBase16(length: 4)} {right.ToStringBase16(length: 4)} -> {result.ToStringBase16(length: 4)}");
+
+        return result;
+        }
+
 
     byte[] Prior(List<byte[]>proof, byte[]apex, int index) =>
         index < proof.Count ? proof[index] : apex;
@@ -471,7 +540,7 @@ public  class VDareSequence : VDareWriter {
     public bool CheckApexDigest(EarlEnvelope envelope) {
         var digest = envelope.Trailer.FrameDigest;
         var apex = envelope.Trailer.ApexDigest;
-        var proof = envelope.UnsignedHeader.ProofTree;
+        var proof = envelope.Trailer.ProofTree;
 
         //if ((envelope.UnsignedHeader.Frame & 1) == 0) {
         //    digest = CombineDigests(step, digest);

@@ -54,7 +54,7 @@ partial class Program {
 
     static void Main() {
         //Trace.Listeners.Add(new GoedelTraceListener());
-
+        Console.Clear();
         Logger.LogInformation("Start test {time}", System.DateTime.Now);
 
 
