@@ -3659,6 +3659,10 @@
             down to the root.
              </summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.Unprotected.Hint">
+            <summary>
+            </summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.Unprotected.Recipients">
              <summary>
             A list of recipient key exchange information blocks.
@@ -3767,6 +3771,23 @@
         <member name="P:Goedel.Cryptography.Dare.EarlSignature.Value">
             <summary>
             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlSignature.Manifest">
+             <summary>
+            The frame manifest.
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlSignature.Proof">
+             <summary>
+            For a partial signature extracted from a tree, specifies the additional
+            information necessary to construct the signature manifest from the frame
+            manifest.
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlSignature.Frame">
+             <summary>
+            Specifies the frame number of a frame within a tree signature.
+             </summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.EarlSignature._Properties">
             <summary>Implement IBinding</summary> 
@@ -4903,6 +4924,37 @@
             public static global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
         <member name="P:Goedel.Cryptography.Dare.InvalidLength.Throw">
+            <summary>
+            The public fatory delegate
+            </summary>
+        </member>
+        <member name="T:Goedel.Cryptography.Dare.CannotExtractSignature">
+            <summary>
+            </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.CannotExtractSignature.ExceptionFormatDelegate">
+            <summary>The exception formatting delegate. May be overriden 
+            locally or globally to implement different exception formatting.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.CannotExtractSignature.Templates">
+            <summary>Templates for formatting response messages.</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.CannotExtractSignature.#ctor(System.String,System.Exception,System.Object[])">
+            <summary>
+            Construct instance for exception
+            </summary>		
+            <param name="description">Description of the error, may be used to override the 
+            generated message.</param>	
+            <param name="inner">Inner Exception</param>	
+            <param name="args">Optional list of parameterized arguments.</param>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.CannotExtractSignature._Throw(System.Object)">
+            <summary>
+            The public fatory delegate
+            </summary>
+            public static global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.CannotExtractSignature.Throw">
             <summary>
             The public fatory delegate
             </summary>

@@ -20,7 +20,7 @@
 //  THE SOFTWARE.
 //  
 //  
-//  This file was automatically generated at 12/14/2026 7:31:48 PM
+//  This file was automatically generated at 12/15/2026 5:05:34 PM
 //   
 //  Changes to this file may be overwritten without warning
 //  
@@ -1894,6 +1894,12 @@ public partial class Unprotected : Dare {
 	[JsonPropertyName("HintTree")]
 	public virtual List<byte[]>?					HintTree  {get; set;}
     /// <summary>
+    /// </summary>
+
+	[JsonPropertyName("Hint")]
+	public virtual byte[]?					Hint  {get; set;} //
+
+    /// <summary>
     ///A list of recipient key exchange information blocks.
     /// </summary>
 
@@ -2000,6 +2006,9 @@ public partial class Unprotected : Dare {
 		new PropertyListBinary ("HintTree", 
 					(data, value) => {(data as Unprotected).HintTree = value;}, 
 					data => (data as Unprotected).HintTree ),
+		new PropertyBinary ("Hint", 
+					(data, value) => {(data as Unprotected).Hint = value;}, 
+					data => (data as Unprotected).Hint ),
 		new PropertyListStruct ("recipients", typeof (DareRecipient),
 					(data, value) => {(data as Unprotected).Recipients = value as List<DareRecipient>;}, 
 					data => (data as Unprotected).Recipients,
@@ -2048,15 +2057,16 @@ public partial class Unprotected : Dare {
 			{ "apex", _properties [8]},
 			{ "ProofTree", _properties [9]},
 			{ "HintTree", _properties [10]},
-			{ "recipients", _properties [11]},
-			{ "Frame", _properties [12]},
-			{ "Salt", _properties [13]},
-			{ "Malt", _properties [14]},
-			{ "Chunk", _properties [15]},
-			{ "TreePosition", _properties [16]},
-			{ "IndexPosition", _properties [17]},
-			{ "ExchangePosition", _properties [18]},
-			{ "SequenceIndex", _properties [19]}}, __Tag,
+			{ "Hint", _properties [11]},
+			{ "recipients", _properties [12]},
+			{ "Frame", _properties [13]},
+			{ "Salt", _properties [14]},
+			{ "Malt", _properties [15]},
+			{ "Chunk", _properties [16]},
+			{ "TreePosition", _properties [17]},
+			{ "IndexPosition", _properties [18]},
+			{ "ExchangePosition", _properties [19]},
+			{ "SequenceIndex", _properties [20]}}, __Tag,
 		() => new Unprotected(), () => [], () => [], null, Generic: false);
 
 
@@ -2102,6 +2112,28 @@ public partial class EarlSignature : Dare {
 	[JsonPropertyName("val")]
 	public virtual byte[]?					Value  {get; set;} //
 
+    /// <summary>
+    ///The frame manifest.
+    /// </summary>
+
+	[JsonPropertyName("Manifest")]
+	public virtual byte[]?					Manifest  {get; set;} //
+
+    /// <summary>
+    ///For a partial signature extracted from a tree, specifies the additional
+    ///information necessary to construct the signature manifest from the frame
+    ///manifest.
+    /// </summary>
+
+	[JsonPropertyName("Proof")]
+	public virtual List<byte[]>?					Proof  {get; set;}
+    /// <summary>
+    ///Specifies the frame number of a frame within a tree signature.
+    /// </summary>
+
+	[JsonPropertyName("Frame")]
+	public virtual long?					Frame  {get; set;} //
+
 
     ///<summary>Implement IBinding</summary> 
 	public override Property[] _Properties => _properties;
@@ -2116,7 +2148,16 @@ public partial class EarlSignature : Dare {
 					data => (data as EarlSignature).KeyIdentifier ),
 		new PropertyBinary ("val", 
 					(data, value) => {(data as EarlSignature).Value = value;}, 
-					data => (data as EarlSignature).Value )
+					data => (data as EarlSignature).Value ),
+		new PropertyBinary ("Manifest", 
+					(data, value) => {(data as EarlSignature).Manifest = value;}, 
+					data => (data as EarlSignature).Manifest ),
+		new PropertyListBinary ("Proof", 
+					(data, value) => {(data as EarlSignature).Proof = value;}, 
+					data => (data as EarlSignature).Proof ),
+		new PropertyInteger64 ("Frame", 
+					(data, value) => {(data as EarlSignature).Frame = value;}, 
+					data => (data as EarlSignature).Frame )
 		];
 
     ///<summary>Implement IBinding</summary> 
@@ -2127,7 +2168,10 @@ public partial class EarlSignature : Dare {
 			new() {
 			{ "alg", _properties [0]},
 			{ "kid", _properties [1]},
-			{ "val", _properties [2]}}, __Tag,
+			{ "val", _properties [2]},
+			{ "Manifest", _properties [3]},
+			{ "Proof", _properties [4]},
+			{ "Frame", _properties [5]}}, __Tag,
 		() => new EarlSignature(), () => [], () => [], null, Generic: false);
 
 

@@ -78,8 +78,8 @@ public  class VDareSequence : VDareWriter {
 
     public List<byte[]>? ProofTree => FrameLast.UnsignedHeader.ProofTree;
 
-    public List<byte[]>? HintsTree => hintsTree ?? GetHints().CacheValue(out hintsTree);
-    List<byte[]>? hintsTree;
+    //public List<byte[]>? HintsTree => hintsTree ?? GetHints().CacheValue(out hintsTree);
+    //List<byte[]>? hintsTree;
 
 
     /// <summary>The data encoding for the frame mestadata.</summary>
@@ -281,10 +281,10 @@ public  class VDareSequence : VDareWriter {
         IndexLast = Stream.Append(Unprotected, contentMeta, payload, Trailer);
         IndexLast.EarlEnvelope = frame;
 
-        // If a hints tree is being maintained AND
-        if (hintsTree != null && IsApex()) {
-            hintsTree.Add(ApexDigest);
-            }
+        //// If a hints tree is being maintained AND
+        //if (hintsTree != null && IsApex()) {
+        //    hintsTree.Add(ApexDigest);
+        //    }
 
         return IndexLast;
         }
@@ -300,12 +300,12 @@ public  class VDareSequence : VDareWriter {
         if (SignMode == SignMode.Partial | SignMode == SignMode.FramePartial) {
             MakePartial();
             if (IsApex()) {
-                Unprotected.HintTree = HintsTree;
+                //Unprotected.HintTree = HintsTree;
                 }
             }
         else if (SignMode == SignMode.Tree | SignMode == SignMode.FrameTree) {
             MakePartial();
-            Unprotected.HintTree = HintsTree;
+            //Unprotected.HintTree = HintsTree;
             Trailer.ApexSignatures = [];
             foreach (var key in Signers.IfEnumerable()) {
                 var signer = new EarlSignature(key, ApexDigest);
@@ -338,6 +338,9 @@ public  class VDareSequence : VDareWriter {
 
             }
         Console.WriteLine();
+        if (envelope.Trailer.Hint is not null) {
+            DumpDigest("Hint", envelope.Trailer.Hint);
+            }
         DumpDigest("ApexDigest", envelope.Trailer.ApexDigest);
 
         Console.WriteLine();
@@ -359,10 +362,13 @@ public  class VDareSequence : VDareWriter {
             ApexDigest = FrameDigest;
             Trailer.ApexDigest = ApexDigest;
             Trailer.ProofTree = [];
+            Trailer.HintTree = [];
             return;
             }
 
         var proofTree = new List<byte[]>();
+        var hintTree = new List<byte[]>();
+        byte[] hint= null;
 
         var lastProof = FrameLast.Trailer.ProofTree;
         var lastApex = FrameLast.Trailer.ApexDigest;
@@ -380,6 +386,7 @@ public  class VDareSequence : VDareWriter {
 
         if (bit) {
             apex = AddProof(proofTree, left, FrameDigest, true);
+            hint = apex;
             uncarry = false;
             }
         else {
@@ -414,6 +421,7 @@ public  class VDareSequence : VDareWriter {
                 else if (carry) {
                     Console.WriteLine($"Carry {mask:B8}");
                     left = Prior(lastProof, lastApex, prior++);
+                    hint = apex;
                     apex = AddProof(proofTree, left, apex, true);
                     }
                 else {
@@ -447,6 +455,7 @@ public  class VDareSequence : VDareWriter {
         ApexDigest = apex;
         Trailer.ApexDigest = ApexDigest;
         Trailer.ProofTree = proofTree;
+        Trailer.Hint = hint;
         }
 
 
@@ -500,25 +509,25 @@ public  class VDareSequence : VDareWriter {
 
         }
 
-    List<byte[]> GetHints() {
-        if (NextFrame == 1) {
-            hintsTree = [];
-            return hintsTree;
-            }
+    //List<byte[]> GetHints() {
+    //    if (NextFrame == 1) {
+    //        hintsTree = [];
+    //        return hintsTree;
+    //        }
 
-        var apex = Apex() >>1 ;
-        var last = ReadAt(apex - 1);
+    //    var apex = Apex() >>1 ;
+    //    var last = ReadAt(apex - 1);
 
-        var result = new List<byte[]>();
-        var prior = last.EarlEnvelope.UnsignedHeader.HintTree;
+    //    var result = new List<byte[]>();
+    //    var prior = last.EarlEnvelope.UnsignedHeader.HintTree;
 
-        foreach (var item in prior) {
-            result.Add(item);
-            }
-        //hintsTree = result;
+    //    foreach (var item in prior) {
+    //        result.Add(item);
+    //        }
+    //    //hintsTree = result;
 
-        return result;
-        }
+    //    return result;
+    //    }
 
 
 
@@ -526,7 +535,7 @@ public  class VDareSequence : VDareWriter {
     byte[] CombineDigests(byte[] first, byte[] second) {
         //return first.Concat(second);
 
-
+        Digest ??= DigestId.CreateDigest();
 
         Digest.CanReuseTransform.AssertTrue(NYI.Throw);
 
@@ -564,11 +573,95 @@ public  class VDareSequence : VDareWriter {
     /// signature for.</param>
     /// <returns></returns>
     /// <exception cref="NYI"></exception>
-    public EarlEnvelope GetFrameSignature(VDareEntryIndex frame, 
-                VDareEntryIndex signer = null,
+    public EarlSignature GetFrameSignature(VDareEntryIndex frame, 
+                VDareEntryIndex signatureTree,
                 string keyIdentifier = null) {
 
-        throw new NYI();
+        (signatureTree.Frame >= frame.Frame).AssertTrue(CannotExtractSignature.Throw);
+
+        List<byte[]> proof = [];
+
+
+
+        long signatureIndex = signatureTree.Frame;
+        long frameIndex = frame.Frame;
+        Console.WriteLine($"Get frame signature for {frameIndex} from {signatureIndex}");
+
+        long mask = 1;
+        var leftBound = frameIndex;
+
+        var right = signatureTree.EarlEnvelope.Trailer.FrameDigest;
+        var left = frame.EarlEnvelope.Trailer.FrameDigest;
+
+
+        var rightProof = signatureTree.EarlEnvelope.Trailer.ProofTree;
+        var leftProof = frame.EarlEnvelope.Trailer.ProofTree;
+
+        var rightPrior = 0;
+        var leftPrior = 0;
+
+
+        // calculate the position of the shared apex.
+
+        // retrieve the hints from the partial apex.
+
+
+
+        while (signatureIndex > frameIndex) {
+            var signatureSet = (signatureIndex & mask) > 0;
+            var frameSet = (frameIndex & mask) > 0;
+            leftBound |= mask;
+
+            Console.WriteLine($"  Mask {mask:b4} Bound {leftBound:b4} F{frameIndex:b4} S{signatureIndex:b4}  Frame {signatureSet} Tree {frameSet}");
+
+            if (frameSet) {
+                var prior = leftProof[leftPrior++];
+                var combine = CombineDigests(prior, left);
+
+                Console.WriteLine($"    Frame Combine {prior.ToStringBase16(length: 4)} {left.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
+
+                left = combine;
+                }
+            else {
+                var rright = frameIndex | leftBound;
+                Console.WriteLine($"    Get right {rright}");
+                var index = ReadAt(rright);
+
+                var fright = index.EarlEnvelope.Trailer.Hint;
+
+                var combine = CombineDigests(left, fright);
+                Console.WriteLine($"    Frame Combine {left.ToStringBase16(length: 4)} {fright.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
+
+                left = combine;
+                }
+
+
+            if (signatureSet) {
+                var prior = rightProof[rightPrior++];
+                var combine = CombineDigests(prior, right);
+
+                Console.WriteLine($"    Tree Combine {prior.ToStringBase16(length: 4)} {right.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
+
+                right = combine;
+                }
+
+            // update the indices.
+            signatureIndex &= ~mask;
+            frameIndex &= ~mask;
+            mask <<= 1;
+            }
+
+        // The trees have merged, just return the result.
+        for (; rightPrior < rightProof.Count; rightPrior++) {
+            proof.Add(rightProof[rightPrior]);
+            }
+
+        var result = new EarlSignature() {
+            Frame = frame.Frame,
+            Proof = proof
+            };
+
+        return result;
         }
 
 
@@ -644,6 +737,11 @@ public  class VDareSequence : VDareWriter {
 
         Stream.Position = StartEntries;
         Stream.NextFrame = StartEntries;
+
+        if (FrameFirst?.UnsignedHeader?.DigestAlgorithm is not null) {
+            DigestId = FrameFirst.UnsignedHeader.DigestAlgorithm.ToCryptoAlgorithmID();
+            Digest = DigestId.CreateDigest();
+            }
         }
 
 

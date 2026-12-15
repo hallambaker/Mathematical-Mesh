@@ -545,7 +545,7 @@
 			Description
 				|Full list of tree digests starting with the leaf node up to the apex and
 				|down to the root.
-
+		Binary Hint
 
 		Struct DareRecipient Recipients
 			Multiple
@@ -603,9 +603,23 @@
 			Tag "kid"
 			Description
 				|Key identifier of the signature key.		
-
 		Binary Value
 			Tag "val"
+
+		Binary Manifest
+			Description
+				|The frame manifest.
+		Binary Proof
+			Multiple
+			Description
+				|For a partial signature extracted from a tree, specifies the additional
+				|information necessary to construct the signature manifest from the frame
+				|manifest.
+		Integer Frame
+			Description
+				|Specifies the frame number of a frame within a tree signature.
+			LengthBits 64
+
 
 	Structure DareSequence
 		Struct DareEnvelope Envelopes

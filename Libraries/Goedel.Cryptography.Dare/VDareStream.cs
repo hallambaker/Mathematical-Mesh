@@ -812,6 +812,11 @@ public class VDareStream : Disposable {
 
 
         if (lengthBlock == 0) {
+
+            if (digest is not null) {
+                byte[] buffer = [];
+                digest?.TransformFinalBlock(buffer, 0, 0);
+                }
             return lengthBlock; // Nothing to do
             }
 

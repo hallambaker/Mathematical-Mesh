@@ -88,3 +88,6 @@ Namespace Goedel.Cryptography.Dare
         Console "A relative directory specification was encountered in an invalid context.."
 	
 	Exception InvalidLength
+		
+	Exception CannotExtractSignature
+        Console "Cannot extract a signature for the specified frame."
