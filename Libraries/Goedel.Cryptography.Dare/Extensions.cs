@@ -664,4 +664,22 @@ public static partial class Extensions {
         return Result;
         }
 
+    /// <summary>Process the byte arrays <paramref name="first"/> and
+    /// <paramref name="second"/> using the digest provider 
+    /// <paramref name="digest"/>.</summary>
+    /// <param name="digest">The digest provider.</param>
+    /// <param name="first">The first data to digest.</param>
+    /// <param name="second">The second data to digest.</param>
+    /// <returns>The result.</returns>
+    public static byte[] CombineDigests(this HashAlgorithm digest, byte[] first, byte[] second) {
+
+        digest.CanReuseTransform.AssertTrue(NYI.Throw);
+
+        digest.Initialize();
+        digest.TransformBlock(first, 0, first.Length, first, 0);
+        digest.TransformFinalBlock(second, 0, second.Length);
+        return digest.Hash;
+        }
+
+
     }

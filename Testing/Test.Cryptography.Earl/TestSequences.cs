@@ -358,11 +358,13 @@ public class TestVarintSerialization : UnitTestSet {
             var envelope = sequence.ReadNext();
             var payload = sequence.ReadPayload(envelope, true);
 
+            sequence1.CheckApexDigest(envelope.EarlEnvelope);
+
             if (envelope.EarlEnvelope.Trailer.ApexSignatures is not null) {
-                CheckProofs(envelope, sequence);
+                CheckProofs(keyLocate, envelope, sequence);
                 }
 
-            //sequence1.CheckApexDigest(envelope.EarlEnvelope);
+
 
             if (envelope.EarlEnvelope.Trailer.Signatures is not null) {
                 envelope.VerifySignatureBlock(keyLocate);
@@ -373,7 +375,13 @@ public class TestVarintSerialization : UnitTestSet {
         }
 
 
-    bool CheckProofs(VDareEntryIndex treeSignature, VDareSequence sequence) {
+    //bool CheckLoadedSequence(VDareSequence sequence1) {
+        
+        
+        
+    //    }
+
+    bool CheckProofs(IKeyLocate keyLocate, VDareEntryIndex treeSignature, VDareSequence sequence) {
 
         for (var i = 0; i < treeSignature.Frame; i++) {
             var signed = sequence.ReadAt(i);
@@ -381,7 +389,15 @@ public class TestVarintSerialization : UnitTestSet {
             var payload = sequence.ReadPayload(signed, true);
 
             var partialSignature = sequence.GetFrameSignature(signed, treeSignature);
-            partialSignature.Verify(signed.EarlEnvelope.Trailer.Manifest);
+
+            var apex = partialSignature.ExtractApex(signed.EarlEnvelope.Trailer.Manifest);
+
+            var test = treeSignature.EarlEnvelope.Trailer.ApexDigest;
+            Console.WriteLine($"Tree  {test.ToStringBase16(length: 4)} Leaf  {apex.ToStringBase16(length: 4)}");
+
+            apex.TestEqual(test);
+
+            partialSignature.Verify(keyLocate, signed.EarlEnvelope.Trailer.Manifest);
 
             // here corrupt the path of the partial signature.
             }

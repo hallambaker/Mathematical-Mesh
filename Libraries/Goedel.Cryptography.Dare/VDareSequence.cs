@@ -386,7 +386,7 @@ public  class VDareSequence : VDareWriter {
 
         if (bit) {
             apex = AddProof(proofTree, left, FrameDigest, true);
-            hint = apex;
+            hint = FrameDigest;
             uncarry = false;
             }
         else {
@@ -532,18 +532,9 @@ public  class VDareSequence : VDareWriter {
 
 
 
-    byte[] CombineDigests(byte[] first, byte[] second) {
-        //return first.Concat(second);
+    byte[] CombineDigests(byte[] first, byte[] second) => Digest.CombineDigests(first, second);
 
-        Digest ??= DigestId.CreateDigest();
 
-        Digest.CanReuseTransform.AssertTrue(NYI.Throw);
-
-        Digest.Initialize();
-        Digest.TransformBlock(first, 0, first.Length, first, 0);
-        Digest.TransformFinalBlock(second, 0, second.Length);
-        return Digest.Hash;
-        }
 
 
     public bool CheckApexDigest(EarlEnvelope envelope) {
@@ -565,6 +556,20 @@ public  class VDareSequence : VDareWriter {
         }
 
 
+    EarlSignature GetSignature(EarlEnvelope envelope, string keyIdentifier = null) {
+        var signatures = envelope.Trailer.ApexSignatures;
+        signatures.AssertNotNull(NYI.Throw);
+
+        foreach (var signature in signatures) {
+            if (keyIdentifier == null | signature.KeyIdentifier == keyIdentifier) {
+                return signature;
+                }
+            }
+
+        return null;
+
+        }
+
 
     /// <summary>Return a complete signature for the frame <paramref name="frame"/></summary>
     /// <param name="frame">The frame to return the signature for.</param>
@@ -576,6 +581,9 @@ public  class VDareSequence : VDareWriter {
     public EarlSignature GetFrameSignature(VDareEntryIndex frame, 
                 VDareEntryIndex signatureTree,
                 string keyIdentifier = null) {
+
+        var treeSignature = GetSignature (signatureTree.EarlEnvelope, keyIdentifier);
+
 
         (signatureTree.Frame >= frame.Frame).AssertTrue(CannotExtractSignature.Throw);
 
@@ -601,11 +609,8 @@ public  class VDareSequence : VDareWriter {
         var leftPrior = 0;
 
 
-        // calculate the position of the shared apex.
 
-        // retrieve the hints from the partial apex.
-
-
+        //var path = signatureIndex;
 
         while (signatureIndex > frameIndex) {
             var signatureSet = (signatureIndex & mask) > 0;
@@ -613,37 +618,51 @@ public  class VDareSequence : VDareWriter {
             leftBound |= mask;
 
             Console.WriteLine($"  Mask {mask:b4} Bound {leftBound:b4} F{frameIndex:b4} S{signatureIndex:b4}  Frame {signatureSet} Tree {frameSet}");
+            var rright = frameIndex | leftBound;
 
-            if (frameSet) {
-                var prior = leftProof[leftPrior++];
-                var combine = CombineDigests(prior, left);
-
-                Console.WriteLine($"    Frame Combine {prior.ToStringBase16(length: 4)} {left.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
-
-                left = combine;
+            if (rright >= signatureIndex) {
+                proof.Add(right);
+                rightPrior++;
                 }
             else {
-                var rright = frameIndex | leftBound;
-                Console.WriteLine($"    Get right {rright}");
-                var index = ReadAt(rright);
+                //path |= mask;
+                if (frameSet) {
+                    var prior = leftProof[leftPrior++];
+                    proof.Add(prior);
+                    var combine = CombineDigests(prior, left);
 
-                var fright = index.EarlEnvelope.Trailer.Hint;
+                    Console.WriteLine($"    Frame Combine {prior.ToStringBase16(length: 4)} {left.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
 
-                var combine = CombineDigests(left, fright);
-                Console.WriteLine($"    Frame Combine {left.ToStringBase16(length: 4)} {fright.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
+                    left = combine;
+                    }
+                else {
 
-                left = combine;
+                    Console.WriteLine($"    Get right {rright}");
+                    var index = ReadAt(rright);
+                    var trail = index.EarlEnvelope.Trailer;
+
+                    //var fright = index.EarlEnvelope.Trailer.Hint;
+                    var fright = ComputeSubTree(trail.FrameDigest, trail.ProofTree, index.Frame, mask);
+
+                    proof.Add(fright);
+                    var combine = CombineDigests(left, fright);
+                    Console.WriteLine($"    Frame Combine {left.ToStringBase16(length: 4)} {fright.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
+
+                    left = combine;
+                    }
+
+
+                if (signatureSet) {
+                    var prior = rightProof[rightPrior++];
+                    var combine = CombineDigests(prior, right);
+
+                    Console.WriteLine($"    Tree Combine {prior.ToStringBase16(length: 4)} {right.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
+
+                    right = combine;
+                    }
                 }
+            
 
-
-            if (signatureSet) {
-                var prior = rightProof[rightPrior++];
-                var combine = CombineDigests(prior, right);
-
-                Console.WriteLine($"    Tree Combine {prior.ToStringBase16(length: 4)} {right.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
-
-                right = combine;
-                }
 
             // update the indices.
             signatureIndex &= ~mask;
@@ -656,16 +675,53 @@ public  class VDareSequence : VDareWriter {
             proof.Add(rightProof[rightPrior]);
             }
 
+
+
         var result = new EarlSignature() {
+            Alg = treeSignature.Alg,
+            KeyIdentifier = treeSignature.KeyIdentifier,
+            Value = treeSignature.Value,
+
+            // only valid for a partial signature
             Frame = frame.Frame,
-            Proof = proof
+            Signer = signatureTree.Frame,
+            Proof = proof,
+            DigestAlgorithm = DigestId.ToJoseID()
             };
 
         return result;
         }
 
 
+    public  byte[] ComputeSubTree(byte[] payloadDigest, List<byte[]> proof, long frame, long maskMax) {
 
+        var result = payloadDigest;
+
+        long mask = 1;
+        var prior = 0;
+
+        Console.WriteLine($"    Sub Tree {result.ToStringBase16(length: 4)} ");
+
+
+
+        while (maskMax > mask) {
+            var bit = (frame & mask) > 0;
+
+            if (bit) {
+                Console.Write($"      Proof{proof[prior].ToStringBase16(length: 4)} ");
+                result = Digest.CombineDigests(proof[prior++], result);
+
+                Console.WriteLine($"    -> {result.ToStringBase16(length: 4)} ");
+                }
+
+            mask <<= 1;
+            }
+
+
+        return result;
+
+
+        }
 
 
     /// <summary>

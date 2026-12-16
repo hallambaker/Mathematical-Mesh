@@ -20,7 +20,7 @@
 //  THE SOFTWARE.
 //  
 //  
-//  This file was automatically generated at 12/15/2026 5:05:34 PM
+//  This file was automatically generated at 12/16/2026 1:25:57 PM
 //   
 //  Changes to this file may be overwritten without warning
 //  
@@ -2100,6 +2100,13 @@ public partial class EarlSignature : Dare {
 	public virtual string?					Alg  {get; set;} //
 
     /// <summary>
+    ///The digest algorithm to be used to compute the digest tree.
+    /// </summary>
+
+	[JsonPropertyName("dig")]
+	public virtual string?					DigestAlgorithm  {get; set;} //
+
+    /// <summary>
     ///Key identifier of the signature key.		
     /// </summary>
 
@@ -2111,13 +2118,6 @@ public partial class EarlSignature : Dare {
 
 	[JsonPropertyName("val")]
 	public virtual byte[]?					Value  {get; set;} //
-
-    /// <summary>
-    ///The frame manifest.
-    /// </summary>
-
-	[JsonPropertyName("Manifest")]
-	public virtual byte[]?					Manifest  {get; set;} //
 
     /// <summary>
     ///For a partial signature extracted from a tree, specifies the additional
@@ -2134,6 +2134,13 @@ public partial class EarlSignature : Dare {
 	[JsonPropertyName("Frame")]
 	public virtual long?					Frame  {get; set;} //
 
+    /// <summary>
+    ///Specifies the frame number of a frame within a tree signature.
+    /// </summary>
+
+	[JsonPropertyName("Signer")]
+	public virtual long?					Signer  {get; set;} //
+
 
     ///<summary>Implement IBinding</summary> 
 	public override Property[] _Properties => _properties;
@@ -2143,21 +2150,24 @@ public partial class EarlSignature : Dare {
 		new PropertyString ("alg", 
 					(data, value) => {(data as EarlSignature).Alg = value;}, 
 					data => (data as EarlSignature).Alg ),
+		new PropertyString ("dig", 
+					(data, value) => {(data as EarlSignature).DigestAlgorithm = value;}, 
+					data => (data as EarlSignature).DigestAlgorithm ),
 		new PropertyString ("kid", 
 					(data, value) => {(data as EarlSignature).KeyIdentifier = value;}, 
 					data => (data as EarlSignature).KeyIdentifier ),
 		new PropertyBinary ("val", 
 					(data, value) => {(data as EarlSignature).Value = value;}, 
 					data => (data as EarlSignature).Value ),
-		new PropertyBinary ("Manifest", 
-					(data, value) => {(data as EarlSignature).Manifest = value;}, 
-					data => (data as EarlSignature).Manifest ),
 		new PropertyListBinary ("Proof", 
 					(data, value) => {(data as EarlSignature).Proof = value;}, 
 					data => (data as EarlSignature).Proof ),
 		new PropertyInteger64 ("Frame", 
 					(data, value) => {(data as EarlSignature).Frame = value;}, 
-					data => (data as EarlSignature).Frame )
+					data => (data as EarlSignature).Frame ),
+		new PropertyInteger64 ("Signer", 
+					(data, value) => {(data as EarlSignature).Signer = value;}, 
+					data => (data as EarlSignature).Signer )
 		];
 
     ///<summary>Implement IBinding</summary> 
@@ -2167,11 +2177,12 @@ public partial class EarlSignature : Dare {
 	public static readonly new Binding<EarlSignature> _binding = new (
 			new() {
 			{ "alg", _properties [0]},
-			{ "kid", _properties [1]},
-			{ "val", _properties [2]},
-			{ "Manifest", _properties [3]},
+			{ "dig", _properties [1]},
+			{ "kid", _properties [2]},
+			{ "val", _properties [3]},
 			{ "Proof", _properties [4]},
-			{ "Frame", _properties [5]}}, __Tag,
+			{ "Frame", _properties [5]},
+			{ "Signer", _properties [6]}}, __Tag,
 		() => new EarlSignature(), () => [], () => [], null, Generic: false);
 
 

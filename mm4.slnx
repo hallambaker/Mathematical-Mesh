@@ -1,0 +1,42 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Github" />
+    <BuildType Name="Release" />
+    <BuildType Name="Sandcastle" />
+  </Configurations>
+  <Folder Name="/Libraries/">
+    <Project Path="Libraries/Goedel.ASN/Goedel.ASN.csproj" />
+    <Project Path="Libraries/Goedel.Command.Json/Goedel.Command.Json.csproj" />
+    <Project Path="Libraries/Goedel.Command/Goedel.Command.csproj" />
+    <Project Path="Libraries/Goedel.Cryptography.Core/Goedel.Cryptography.Core.csproj" />
+    <Project Path="Libraries/Goedel.Cryptography.Dare/Goedel.Cryptography.Dare.csproj" />
+    <Project Path="Libraries/Goedel.Cryptography.Identifiers/Goedel.Cryptography.Identifiers.csproj" />
+    <Project Path="Libraries/Goedel.Cryptography.Jose/Goedel.Cryptography.Jose.csproj" />
+    <Project Path="Libraries/Goedel.Cryptography.Nist/Goedel.Cryptography.Nist.csproj" />
+    <Project Path="Libraries/Goedel.Cryptography.Test/Goedel.Cryptography.Test.csproj" />
+    <Project Path="Libraries/Goedel.Debug/Goedel.Debug.csproj" />
+    <Project Path="Libraries/Goedel.Discovery/Goedel.Discovery.csproj" />
+    <Project Path="Libraries/Goedel.FSR/Goedel.FSR.csproj" />
+    <Project Path="Libraries/Goedel.IO/Goedel.IO.csproj" />
+    <Project Path="Libraries/Goedel.Protocol.Debug/Goedel.Protocol.Debug.csproj" />
+    <Project Path="Libraries/Goedel.Protocol/Goedel.Protocol.csproj" />
+    <Project Path="Libraries/Goedel.Registry/Goedel.Registry.csproj" />
+    <Project Path="Libraries/Goedel.Test/Goedel.Test.csproj" />
+    <Project Path="Libraries/Goedel.Utilities/Goedel.Utilities.csproj" />
+  </Folder>
+  <Folder Name="/Settings/">
+    <File Path="Settings/CommonSettingsLinemode.xml" />
+    <File Path="Settings/CommonSettingsTest.xml" />
+    <File Path="Settings/MasterSettings.xml" />
+    <File Path="Settings/Nuget.xml" />
+    <File Path="Settings/TestSettings.xml" />
+    <File Path="Settings/Version.xml" />
+  </Folder>
+  <Folder Name="/Testing/">
+    <Project Path="Testing/Scratchpad/Scratchpad.csproj" />
+  </Folder>
+  <Folder Name="/Testing/Tests/">
+    <Project Path="Testing/Test.Cryptography.Earl/Test.Cryptography.Earl.csproj" />
+  </Folder>
+</Solution>

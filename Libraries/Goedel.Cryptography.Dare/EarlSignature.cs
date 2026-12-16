@@ -60,11 +60,59 @@ public partial class EarlSignature {
 
 
 
-    public bool Verify(byte[] manifest) {
-        return true;
+    
 
-        throw new NYI();
+
+
+    public bool Verify(IKeyLocate keyLocate, byte[] manifest) {
+        if (!keyLocate.TryFindPublicKey(KeyIdentifier, out var key)) {
+            // unknown key.
+            return false;
+            }
+
+
+        if (Proof is null) {
+            return key.VerifyManifest(manifest, Value);
+            }
+
+        byte[] apex = ExtractApex(manifest);
+
+        return key.VerifyManifest(apex, Value);
+
         }
+
+    public byte[] ExtractApex(byte[] manifest) {
+        var digestId = DigestAlgorithm.ToCryptoAlgorithmID();
+        var digest = digestId.CreateDigest();
+
+        var apex = digest.ComputeHash(manifest);
+
+        long mask = 1;
+        long frame = Frame ?? 0;
+        long signer = Signer ?? 0;
+        foreach (var proof in Proof) {
+
+
+            var bit = ((frame & mask) > 0);
+
+            if (bit | (frame > signer)) {
+                Console.WriteLine($"Proof  {proof.ToStringBase16(length: 4)} Apex  {apex.ToStringBase16(length: 4)}");
+                apex = digest.CombineDigests(proof, apex);
+                }
+            else {
+                Console.WriteLine($"Apex  {apex.ToStringBase16(length: 4)} Proof  {proof.ToStringBase16(length: 4)}");
+                apex = digest.CombineDigests(apex, proof);
+                }
+
+            frame |= mask;
+            mask <<= 1;
+            }
+
+        Console.WriteLine($"Final Apex {apex.ToStringBase16(length: 4)}");
+        return apex;
+        }
+
+    static void DumpDigest(string tag, byte[] bytes) => Console.WriteLine($"{tag,-10} {bytes.ToStringBase16FormatHex(length: 16)}");
 
 
 

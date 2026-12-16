@@ -599,6 +599,10 @@
 			Tag "alg"
 			Description
 				|Key exchange algorithm
+		String DigestAlgorithm
+			Tag "dig"
+			Description
+				|The digest algorithm to be used to compute the digest tree.
 		String KeyIdentifier
 			Tag "kid"
 			Description
@@ -606,9 +610,9 @@
 		Binary Value
 			Tag "val"
 
-		Binary Manifest
-			Description
-				|The frame manifest.
+		//Binary Manifest
+		//	Description
+		//		|The frame manifest.
 		Binary Proof
 			Multiple
 			Description
@@ -619,7 +623,10 @@
 			Description
 				|Specifies the frame number of a frame within a tree signature.
 			LengthBits 64
-
+		Integer Signer
+			Description
+				|Specifies the frame number of a frame within a tree signature.
+			LengthBits 64
 
 	Structure DareSequence
 		Struct DareEnvelope Envelopes

@@ -2168,6 +2168,15 @@
             <param name="Input">List of key valye pairs to convert</param>
             <returns>The input list as a KeyValue Pair.</returns>
         </member>
+        <member name="M:Goedel.Cryptography.Dare.Extensions.CombineDigests(System.Security.Cryptography.HashAlgorithm,System.Byte[],System.Byte[])">
+            <summary>Process the byte arrays <paramref name="first"/> and
+            <paramref name="second"/> using the digest provider 
+            <paramref name="digest"/>.</summary>
+            <param name="digest">The digest provider.</param>
+            <param name="first">The first data to digest.</param>
+            <param name="second">The second data to digest.</param>
+            <returns>The result.</returns>
+        </member>
         <member name="T:Goedel.Cryptography.Dare.DareTrailer">
              <summary>
             
@@ -3763,6 +3772,11 @@
             Key exchange algorithm
              </summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlSignature.DigestAlgorithm">
+             <summary>
+            The digest algorithm to be used to compute the digest tree.
+             </summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.EarlSignature.KeyIdentifier">
              <summary>
             Key identifier of the signature key.		
@@ -3772,11 +3786,6 @@
             <summary>
             </summary>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.EarlSignature.Manifest">
-             <summary>
-            The frame manifest.
-             </summary>
-        </member>
         <member name="P:Goedel.Cryptography.Dare.EarlSignature.Proof">
              <summary>
             For a partial signature extracted from a tree, specifies the additional
@@ -3785,6 +3794,11 @@
              </summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.EarlSignature.Frame">
+             <summary>
+            Specifies the frame number of a frame within a tree signature.
+             </summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.EarlSignature.Signer">
              <summary>
             Specifies the frame number of a frame within a tree signature.
              </summary>
