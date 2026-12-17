@@ -104,7 +104,21 @@ public class VDareStream : Disposable {
         Stream = stream;
         }
 
-
+    /// <summary>Intern the specified frame parameters and return a new
+    /// <see cref="VDareEntryIndex"/>.</summary>
+    /// <param name="start">Firat byte of the frame (including the frame 
+    /// length specifier).</param>
+    /// <param name="length">Length of the frame in bytes (including the 
+    /// frame length specifiers).</param>
+    /// <param name="payloadStart">First byte of the payload (excluding the
+    /// length specifier)</param>
+    /// <param name="payloadLength">Length of the payload in bytes (excluding the
+    /// length specifier)</param>
+    /// <param name="unprotected">The parsed unprotected header.</param>
+    /// <param name="contentMeta">The parsed signed header.</param>
+    /// <param name="trailer">The parsed trailer.</param>
+    /// <param name="payload">The payload (optional).</param>
+    /// <returns>The entry index.</returns>
     public static VDareEntryIndex Intern(
                 long start,
                 long length,
@@ -124,6 +138,18 @@ public class VDareStream : Disposable {
             };
 
         }
+
+    /// <summary>Create a new file with name <paramref name="fileName"/> and open an
+    /// <see cref="VDareStream"/> with type identifier <paramref name="typeIdentifier"/>.</summary>
+    /// <param name="directory">The directory in which the file is located.</param>
+    /// <param name="fileName">The file name.</param>
+    /// <param name="typeIdentifier">The stream type identifier.</param>
+    /// <returns>The <see cref="VDareStream"/> created</returns>
+    public static VDareStream Create(
+                string directory,
+                string fileName,
+                byte[] typeIdentifier) => Create (directory.SafePath(fileName), typeIdentifier);
+
 
     /// <summary>Create a new file with name <paramref name="fileName"/> and open an
     /// <see cref="VDareStream"/> with type identifier <paramref name="typeIdentifier"/>.</summary>

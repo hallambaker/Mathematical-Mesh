@@ -50,7 +50,7 @@ public class VDareCatalog<T>(
     /// <summary>Open a catalog in file <paramref name="fileName"/></summary>
     /// <param name="fileName">The name of the catalog on disk.</param>
     /// <returns>The created catalog instance.</returns>
-    public static new VDareCatalog<T> Open(
+    public static VDareCatalog<T> Open(
             string fileName) {
 
         var stream = VDareStream.Open(fileName, DareConstants.TypeIdentifierDareSequence);
@@ -78,7 +78,13 @@ public class VDareCatalog<T>(
     /// <summary>The entries by the secondary key.</summary>
     public Dictionary<string, VDareEntryIndex<T>> EntriesBySecondaryId { get; } = [];
 
+    /// <summary>Normalize the secondary key <paramref name="key"/> to enable testing 
+    /// equality by matching. This may be used to map identifiers with DNS names to
+    /// all lower case and similar transformations.</summary>
+    /// <param name="key">The variable form.</param>
+    /// <returns>The normalized form.</returns>
     public virtual string NormalizeSecondaryKey(string key) => key;
+    
     /// <summary>Read the initial sequence record.</summary>
     protected override void ReadInitial() {
         BeginReadInitial();

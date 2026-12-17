@@ -65,6 +65,8 @@ public partial class Unprotected {
 
     /// <summary>Return a payload decryption instance.</summary>
     /// <param name="keyLocate">Key collection to be used to decode the key identifier.</param>
+    /// <param name="salt">Override for the salt value to allow decryption of incrementally
+    /// encrypted frames.</param>
     /// <returns>The decryption instance.</returns>
     public IChunk? GetUnwrapper(IKeyLocate keyLocate, byte[]? salt = null) {
         if (EncryptionAlgorithm is null) {

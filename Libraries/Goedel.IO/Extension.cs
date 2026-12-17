@@ -468,6 +468,32 @@ public static partial class Extension {
         }
 
 
+    /// <summary>Return a path to the file <paramref name="fileName"/> in directory
+    /// <paramref name="directory"/>, ignoring any path elements in <paramref name="fileName"/>.</summary>
+    /// <param name="directory">The directory.</param>
+    /// <param name="fileName">The filename (directory and relative path elements are ignored).</param>
+    /// <param name="extension">If not null, the extension is changed to this value.</param>
+    /// <returns>The safe path.</returns>
+    public static string SafePath(
+                this string directory,
+                string fileName,
+                string? extension = null) {
 
 
+        var path = Path.GetDirectoryName(directory);
+
+        if (extension is null) {
+            var file = Path.GetFileName(fileName);
+            var safeName = Path.Combine(path, file);
+            return safeName;
+            }
+        else {
+            var file = Path.GetFileNameWithoutExtension(fileName);
+            var safeName = Path.Combine(path, file) + "." + extension;
+            return safeName;
+            }
+
+
+
+        }
     }

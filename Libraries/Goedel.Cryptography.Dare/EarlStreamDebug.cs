@@ -69,23 +69,23 @@ public class EarlStreamDebug : VDareStream {
         }
 
 
-    /// <summary>Open the file <paramref name="fileName"/> to read as an <see cref="EarlStreamDebug"/>.</summary>
-    /// <param name="fileName">The file name.</param>
-    /// <returns>The <see cref="EarlStreamDebug"/> created</returns>
-    public static new EarlStreamDebug OpenRead(
-                string fileName) => new (fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+    ///// <summary>Open the file <paramref name="fileName"/> to read as an <see cref="EarlStreamDebug"/>.</summary>
+    ///// <param name="fileName">The file name.</param>
+    ///// <returns>The <see cref="EarlStreamDebug"/> created</returns>
+    //public static new EarlStreamDebug OpenRead(
+    //            string fileName) => new (fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
 
-    /// <summary>Open the file <paramref name="fileName"/> to write as an <see cref="EarlStreamDebug"/>.</summary>
-    /// <param name="fileName">The file name.</param>
-    /// <returns>The <see cref="EarlStreamDebug"/> created</returns>
-    public static new EarlStreamDebug OpenWrite(
-            string fileName) => new (fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+    ///// <summary>Open the file <paramref name="fileName"/> to write as an <see cref="EarlStreamDebug"/>.</summary>
+    ///// <param name="fileName">The file name.</param>
+    ///// <returns>The <see cref="EarlStreamDebug"/> created</returns>
+    //public static new EarlStreamDebug OpenWrite(
+    //        string fileName) => new (fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
 
-    /// <summary>Open the file <paramref name="fileName"/> to read and write as an <see cref="EarlStreamDebug"/>.</summary>
-    /// <param name="fileName">The file name.</param>
-    /// <returns>The <see cref="EarlStreamDebug"/> created</returns>
-    public static new EarlStreamDebug OpenReadWrite(
-            string fileName) => new (fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+    ///// <summary>Open the file <paramref name="fileName"/> to read and write as an <see cref="EarlStreamDebug"/>.</summary>
+    ///// <param name="fileName">The file name.</param>
+    ///// <returns>The <see cref="EarlStreamDebug"/> created</returns>
+    //public static new EarlStreamDebug OpenReadWrite(
+    //        string fileName) => new (fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
 
 
     /// <inheritdoc/>

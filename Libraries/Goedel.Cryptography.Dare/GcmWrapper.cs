@@ -13,63 +13,21 @@ using static System.Net.WebRequestMethods;
 
 namespace Goedel.Cryptography.Dare;
 
-
-public interface IChunk {
-
-
-    public int InputChunk { get; }
-    public int OutputChunk { get; }
-
-    public int Chunk(ReadOnlySpan<byte> plaintext, Span<byte> ciphertext);
-
-    public int Finalize(ReadOnlySpan<byte> plaintext, Span<byte> ciphertext);
-
-    /// <summary>The salt valye.</summary>
-    public byte[] Salt { get; }
-
-    /// <summary>The primary key</summary>
-    public byte[] Key { get; }
-
-    public byte[] Transform(byte[] input) {
-
-        var size = input.Length;
-        using var buffer = new MemoryStream();
-        var chunk = new byte[OutputChunk];
-
-        for (var i = 0; i < size; i += InputChunk) {
-            if (i + InputChunk <= size) {
-                // regular block
-                var plaintextSpan = new ReadOnlySpan<byte>(input, i, InputChunk);
-
-                Chunk(plaintextSpan, chunk);
-
-                buffer.Write(chunk);
-
-                }
-            else {
-                // final block
-                var plaintextSpan = new ReadOnlySpan<byte>(input, i, size - i);
-                var last = new Span<byte>(chunk, 0, size - i + OutputChunk - InputChunk);
-
-                var bytes = Finalize(plaintextSpan, last);
-
-                buffer.Write(chunk, 0, bytes);
-                }
-            }
-
-        return buffer.ToArray();
-
-        }
-
-
-    }
-
-
+/// <summary>Base class for GCM handlers.</summary>
 public class GcmHandlerBase : Disposable {
     readonly byte[] AssociatedData = "TBS".ToBytes();
+
+    /// <summary>The number of IV bytes, while the standard allows this to vary, 
+    /// constrained implementations make it fixed for practical purposes.</summary>
     protected int IvBytes { get; } = 12;
+
+    /// <summary>Number of bytes in the salt.</summary>
     protected int SaltBytes { get; } = 16;
+
+    /// <summary>Number of tag bytes.</summary>
     protected int TagBytes { get; } = 16;
+
+    /// <summary>Number of key bytes.</summary>
     protected int KeyBytes { get; } = 32;
 
 
@@ -291,8 +249,13 @@ public class GcmHandlerBase : Disposable {
         }
     }
 
+/// <summary>GCM wrapper class.</summary>
 public class GcmWrapper : GcmHandlerBase {
 
+    /// <summary>Constructor, return a new instance.</summary>
+    /// <param name="key">The primary key value.</param>
+    /// <param name="salt">The salt value.</param>
+    /// <param name="algorithm">The encryption algorithm.</param>
     public GcmWrapper(
             byte[] key = null,
             byte[] salt = null,
@@ -304,7 +267,6 @@ public class GcmWrapper : GcmHandlerBase {
     /// package consisting of the salt, ciphertext and tag encrypted under a new 
     /// derrived key.</summary>
     /// <param name="plaintext">The plaintext.</param>
-    /// <param name="salt">Salt value, guarantees uniqueness of key plus IV</param>
     /// <returns>The ciphertext package</returns>
     public byte[] Encode(
                 ReadOnlySpan<byte> plaintext) {
@@ -325,14 +287,6 @@ public class GcmWrapper : GcmHandlerBase {
 
     }
 /// <summary>Wrapper class providing chunked GCM encoding.</summary>
-/// <param name="digest"></param>
-/// <param name="algorithm"></param>
-/// <param name="chunkSize">The chunk size. This is intentionally restricted to the 
-/// range of a signed 32 bit integer. The internal counter in GCM is 32 bits after
-/// which the cipher stream wraps allowing a trivial recovery attack. Thus the 
-/// maximum secure chunk size is 2^39-256 bits. Since we expect blocks
-/// to be comfortably shorter than 2^31 bytes, specifying the chunk size
-/// as an integer enforces this constraint.</param>
 public class GcmWrapperChunked: GcmHandlerBase, IChunk {
 
     /// <inheritdoc/>
@@ -346,7 +300,16 @@ public class GcmWrapperChunked: GcmHandlerBase, IChunk {
     ulong Counter { get; set; } = 0;
 
 
-
+    /// <summary>Constructor, return a new instance.</summary>
+    /// <param name="key">The primary key value.</param>
+    /// <param name="salt">The salt value.</param>
+    /// <param name="algorithm"></param>
+    /// <param name="chunkSize">The chunk size. This is intentionally restricted to the 
+    /// range of a signed 32 bit integer. The internal counter in GCM is 32 bits after
+    /// which the cipher stream wraps allowing a trivial recovery attack. Thus the 
+    /// maximum secure chunk size is 2^39-256 bits. Since we expect blocks
+    /// to be comfortably shorter than 2^31 bytes, specifying the chunk size
+    /// as an integer enforces this constraint.</param>
     public GcmWrapperChunked(
         byte[] key = null,
         byte[] salt = null,
@@ -358,13 +321,8 @@ public class GcmWrapperChunked: GcmHandlerBase, IChunk {
         Buffer.BlockCopy(Salt, 0, KdfInput, KeyBytes, SaltBytes);
         }
 
-    //public byte[] Transform(byte[] input) => ((IChunk)this).Transform(input);
 
-
-    /// <summary>Encode the plaintext chunk <paramref name="plaintext"/> and write the
-    /// resulting plaintext and tag to the stream.</summary>
-    /// <param name="plaintext">The plaintext to encrypt. MUST be the exact length
-    /// specified in the constructor.</param>
+    /// <inheritdoc/>
     public int Chunk(ReadOnlySpan<byte> plaintext, Span<byte> ciphertext) {
         (plaintext.Length == ChunkSize).AssertTrue(InvalidChunkSize.Throw);
 
@@ -398,27 +356,31 @@ public class GcmWrapperChunked: GcmHandlerBase, IChunk {
 
     }
 
-
+/// <summary>GCM decryption handler.</summary>
 public class GcmUnwrapper : GcmHandlerBase {
 
+
+    /// <summary>Constructor, return a new instance.</summary>
+    /// <param name="key">The primary key value.</param>
+    /// <param name="salt">The salt value.</param>
+    /// <param name="algorithm"></param>
     public GcmUnwrapper(
             byte[] key,
             byte[] salt,
-            CryptoAlgorithmId algorithm = CryptoAlgorithmId.AES256GCM,
-            int chunkSize = 4096) : base(key, salt, algorithm: algorithm, chunkSize: chunkSize) {
+            CryptoAlgorithmId algorithm = CryptoAlgorithmId.AES256GCM) : base(key, salt, algorithm: algorithm) {
         }
 
-
-
-
+    /// <summary>Block decode.</summary>
+    /// <param name="ciphertext">The ciphertext to decode.</param>
+    /// <returns>The decrypted plaintext.</returns>
     public byte[] Decode(
-                        ReadOnlySpan<byte> ciphertext
+            ReadOnlySpan<byte> ciphertext
             ) {
+
         // Compute the per encrypt nonce and key.
         var kdfIn = new byte[KeyBytes + SaltBytes];
         Buffer.BlockCopy(Key, 0, kdfIn, 0, KeyBytes);
         Buffer.BlockCopy(Salt, 0, kdfIn, KeyBytes, SaltBytes);
-
 
         var result = new byte[PlaintextLength(ciphertext.Length)];
 
@@ -427,22 +389,37 @@ public class GcmUnwrapper : GcmHandlerBase {
         }
 
 
-
     }
 
+/// <summary>Wrapper class providing chunked GCM decoding.</summary>
 public class GcmUnwrapperChunked : GcmHandlerBase, IChunk {
 
+
+    /// <inheritdoc/>
     public int InputChunk => ChunkSizeCiphertext ;
+
+    /// <inheritdoc/>
     public int OutputChunk => ChunkSize;
 
     ulong Counter { get; set; } = 0;
 
     byte[] KdfInput { get; set; }
-    public  GcmUnwrapperChunked(
+
+    /// <summary>Constructor, return a new instance.</summary>
+    /// <param name="key">The primary key value.</param>
+    /// <param name="salt">The salt value.</param>
+    /// <param name="algorithm"></param>
+    /// <param name="chunkSize">The chunk size. This is intentionally restricted to the 
+    /// range of a signed 32 bit integer. The internal counter in GCM is 32 bits after
+    /// which the cipher stream wraps allowing a trivial recovery attack. Thus the 
+    /// maximum secure chunk size is 2^39-256 bits. Since we expect blocks
+    /// to be comfortably shorter than 2^31 bytes, specifying the chunk size
+    /// as an integer enforces this constraint.</param>
+    public GcmUnwrapperChunked(
             byte[] key,
             byte[] salt,
-            CryptoAlgorithmId encrypt = CryptoAlgorithmId.AES256GCM,
-            int chunkSize = 4096) : base(key, salt, encrypt, chunkSize) {
+            CryptoAlgorithmId algorithm = CryptoAlgorithmId.AES256GCM,
+            int chunkSize = 4096) : base(key, salt, algorithm, chunkSize) {
 
         KdfInput = new byte[KeyBytes + SaltBytes + 16];
         Buffer.BlockCopy(Key, 0, KdfInput, 0, KeyBytes);
@@ -452,32 +429,24 @@ public class GcmUnwrapperChunked : GcmHandlerBase, IChunk {
 
 
 
-    /// <summary>Decrypt the ciphertext chunk <paramref name="ciphertext"/> and write the
-    /// resulting plaintext and tag to the stream.</summary>
-    /// <param name="ciphertext">The ciphertext to decrypt. MUST be the exact length
-    /// specified in the constructor.</param>
-    /// <param name="plaintext">The corresponding plaintext.</param>
-    public int Chunk(
-                        ReadOnlySpan<byte> ciphertext, Span<byte> plaintext) {
+    /// <inheritdoc/>
+    public int Chunk(ReadOnlySpan<byte> input, Span<byte> output) {
 
-        (plaintext.Length == ChunkSize).AssertTrue(InvalidChunkSize.Throw);
+        (output.Length == ChunkSize).AssertTrue(InvalidChunkSize.Throw);
 
         // Compute the per encrypt nonce and key.
-        return ChunkInternal(ciphertext, plaintext);
+        return ChunkInternal(input, output);
 
         }
 
 
-    /// <summary>Decode the final ciphertext chunk <paramref name="ciphertext"/> and write the
-    /// resulting plaintext and tag to the stream.</summary>
-    /// <param name="ciphertext">The plaintext to encrypt.</param>
-    public int Finalize(
-                    ReadOnlySpan<byte> ciphertext, Span<byte> plaintext) {
+    /// <inheritdoc/>
+    public int Finalize(ReadOnlySpan<byte> input, Span<byte> output) {
 
-        if (plaintext.Length == 0) {
+        if (output.Length == 0) {
             return 0;
             }
-        return ChunkInternal(ciphertext, plaintext);
+        return ChunkInternal(input, output);
         }
 
 
