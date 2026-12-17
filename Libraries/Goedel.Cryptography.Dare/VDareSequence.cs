@@ -275,7 +275,7 @@ public  class VDareSequence : VDareWriter {
         MakeTrailer();
 
         var frame = new EarlEnvelope(Unprotected, contentMeta, Trailer, payload);
-        DumpFrame(frame);
+        //DumpFrame(frame);
 
 
         IndexLast = Stream.Append(Unprotected, contentMeta, payload, Trailer);
@@ -407,25 +407,25 @@ public  class VDareSequence : VDareWriter {
 
         while (index > 0) {
             bit = (index & mask) > 0;
-            Console.WriteLine($"Index {index:B8} bit {bit}");
+            //Console.WriteLine($"Index {index:B8} bit {bit}");
             if (bit) {
                 //if (uncarry) {
                 //    proofTree.Add(previous);
                 //    uncarry = false;
                 //    }
                 if (uncarry) {
-                    DumpDigest("Left Tree", left);
+                    //DumpDigest("Left Tree", left);
                     apex = AddProof(proofTree, left, apex, true);
                     uncarry = false;
                     }
                 else if (carry) {
-                    Console.WriteLine($"Carry {mask:B8}");
+                    //Console.WriteLine($"Carry {mask:B8}");
                     left = Prior(lastProof, lastApex, prior++);
                     hint = apex;
                     apex = AddProof(proofTree, left, apex, true);
                     }
                 else {
-                    Console.WriteLine($"Set   {mask:B8}");
+                    //Console.WriteLine($"Set   {mask:B8}");
                     left = Prior(lastProof, lastApex, prior++);
                     apex = AddProof(proofTree, left, apex, true);
 
@@ -433,7 +433,7 @@ public  class VDareSequence : VDareWriter {
                 }
 
             else {
-                Console.WriteLine($"Unset  {mask:B8}");
+                //Console.WriteLine($"Unset  {mask:B8}");
 
                 if (uncarry) {
                     var xLeft = Prior(lastProof, lastApex, prior++);
@@ -463,13 +463,13 @@ public  class VDareSequence : VDareWriter {
 
         if (add) {
             proofTree.Add(left);
-            Console.Write ("+++ ");
+            //Console.Write ("+++ ");
             }
 
 
         var result = CombineDigests(left, right);
 
-        Console.WriteLine($"Combine {left.ToStringBase16(length: 4)} {right.ToStringBase16(length: 4)} -> {result.ToStringBase16(length: 4)}");
+        //Console.WriteLine($"Combine {left.ToStringBase16(length: 4)} {right.ToStringBase16(length: 4)} -> {result.ToStringBase16(length: 4)}");
 
         return result;
         }
@@ -508,27 +508,6 @@ public  class VDareSequence : VDareWriter {
         return true;
 
         }
-
-    //List<byte[]> GetHints() {
-    //    if (NextFrame == 1) {
-    //        hintsTree = [];
-    //        return hintsTree;
-    //        }
-
-    //    var apex = Apex() >>1 ;
-    //    var last = ReadAt(apex - 1);
-
-    //    var result = new List<byte[]>();
-    //    var prior = last.EarlEnvelope.UnsignedHeader.HintTree;
-
-    //    foreach (var item in prior) {
-    //        result.Add(item);
-    //        }
-    //    //hintsTree = result;
-
-    //    return result;
-    //    }
-
 
 
 
@@ -593,7 +572,7 @@ public  class VDareSequence : VDareWriter {
 
         long signatureIndex = signatureTree.Frame;
         long frameIndex = frame.Frame;
-        Console.WriteLine($"Get frame signature for {frameIndex} from {signatureIndex}");
+        //Console.WriteLine($"Get frame signature for {frameIndex} from {signatureIndex}");
 
         long mask = 1;
         var leftBound = frameIndex;
@@ -617,7 +596,7 @@ public  class VDareSequence : VDareWriter {
             var frameSet = (frameIndex & mask) > 0;
             leftBound |= mask;
 
-            Console.WriteLine($"  Mask {mask:b4} Bound {leftBound:b4} F{frameIndex:b4} S{signatureIndex:b4}  Frame {signatureSet} Tree {frameSet}");
+            //Console.WriteLine($"  Mask {mask:b4} Bound {leftBound:b4} F{frameIndex:b4} S{signatureIndex:b4}  Frame {signatureSet} Tree {frameSet}");
             var rright = frameIndex | leftBound;
 
             if (rright >= signatureIndex) {
@@ -631,13 +610,13 @@ public  class VDareSequence : VDareWriter {
                     proof.Add(prior);
                     var combine = CombineDigests(prior, left);
 
-                    Console.WriteLine($"    Frame Combine {prior.ToStringBase16(length: 4)} {left.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
+                    //Console.WriteLine($"    Frame Combine {prior.ToStringBase16(length: 4)} {left.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
 
                     left = combine;
                     }
                 else {
 
-                    Console.WriteLine($"    Get right {rright}");
+                    //Console.WriteLine($"    Get right {rright}");
                     var index = ReadAt(rright);
                     var trail = index.EarlEnvelope.Trailer;
 
@@ -646,7 +625,7 @@ public  class VDareSequence : VDareWriter {
 
                     proof.Add(fright);
                     var combine = CombineDigests(left, fright);
-                    Console.WriteLine($"    Frame Combine {left.ToStringBase16(length: 4)} {fright.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
+                    //Console.WriteLine($"    Frame Combine {left.ToStringBase16(length: 4)} {fright.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
 
                     left = combine;
                     }
@@ -656,7 +635,7 @@ public  class VDareSequence : VDareWriter {
                     var prior = rightProof[rightPrior++];
                     var combine = CombineDigests(prior, right);
 
-                    Console.WriteLine($"    Tree Combine {prior.ToStringBase16(length: 4)} {right.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
+                    //Console.WriteLine($"    Tree Combine {prior.ToStringBase16(length: 4)} {right.ToStringBase16(length: 4)} -> {combine.ToStringBase16(length: 4)}");
 
                     right = combine;
                     }
@@ -700,7 +679,7 @@ public  class VDareSequence : VDareWriter {
         long mask = 1;
         var prior = 0;
 
-        Console.WriteLine($"    Sub Tree {result.ToStringBase16(length: 4)} ");
+        //Console.WriteLine($"    Sub Tree {result.ToStringBase16(length: 4)} ");
 
 
 
@@ -708,10 +687,10 @@ public  class VDareSequence : VDareWriter {
             var bit = (frame & mask) > 0;
 
             if (bit) {
-                Console.Write($"      Proof{proof[prior].ToStringBase16(length: 4)} ");
+                //Console.Write($"      Proof{proof[prior].ToStringBase16(length: 4)} ");
                 result = Digest.CombineDigests(proof[prior++], result);
 
-                Console.WriteLine($"    -> {result.ToStringBase16(length: 4)} ");
+                //Console.WriteLine($"    -> {result.ToStringBase16(length: 4)} ");
                 }
 
             mask <<= 1;
@@ -973,7 +952,7 @@ public  class VDareSequence : VDareWriter {
                 }
 
 
-            var unwrapper = unsigned.GetUnwrapper(keyLocate ?? KeyLocate);
+            var unwrapper = unsigned.GetUnwrapper(keyLocate ?? KeyLocate, envelope.UnsignedHeader.Salt);
 
             Stream.ReadBlock(streamOut, unwrapper, (int)index.PayloadLength, digest);
             }

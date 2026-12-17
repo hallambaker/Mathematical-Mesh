@@ -3752,7 +3752,7 @@
             <summary>Return a shallow copy of the header</summary>
             <returns></returns>
         </member>
-        <member name="M:Goedel.Cryptography.Dare.Unprotected.GetUnwrapper(Goedel.Cryptography.IKeyLocate)">
+        <member name="M:Goedel.Cryptography.Dare.Unprotected.GetUnwrapper(Goedel.Cryptography.IKeyLocate,System.Byte[])">
             <summary>Return a payload decryption instance.</summary>
             <param name="keyLocate">Key collection to be used to decode the key identifier.</param>
             <returns>The decryption instance.</returns>
@@ -3849,6 +3849,19 @@
             </summary>
             <param name="key">The key to sign under.</param>
             <param name="manifest">The manfest to be signed.</param>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.EarlSignature.Verify(Goedel.Cryptography.IKeyLocate,System.Byte[])">
+            <summary>Verify this signature against the manifest <paramref name="manifest"/>
+            using <paramref name="keyLocate"/> to obtain the public key.</summary>
+            <param name="keyLocate">Key location function.</param>
+            <param name="manifest">Frame manifest.</param>
+            <returns>True if and only if the signature is valid.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.EarlSignature.ExtractApex(System.Byte[])">
+            <summary>Construct the apex digest value for a tree signature using
+            <paramref name="manifest"/> for the frame manifest.</summary>
+            <param name="manifest">Frame manifest.</param>
+            <returns>The computed apex digest.</returns>
         </member>
         <member name="T:Goedel.Cryptography.Dare.TerminalIndex">
             <summary>

@@ -66,12 +66,13 @@ public partial class Unprotected {
     /// <summary>Return a payload decryption instance.</summary>
     /// <param name="keyLocate">Key collection to be used to decode the key identifier.</param>
     /// <returns>The decryption instance.</returns>
-    public IChunk? GetUnwrapper(IKeyLocate keyLocate) {
+    public IChunk? GetUnwrapper(IKeyLocate keyLocate, byte[]? salt = null) {
         if (EncryptionAlgorithm is null) {
             return null;
             }
 
-        Salt.AssertNotNull(ItemErased.Throw);
+        salt ??= Salt;
+        salt.AssertNotNull(ItemErased.Throw);
 
         var encryptId = EncryptionAlgorithm.ToCryptoAlgorithmID();
               
@@ -84,7 +85,7 @@ public partial class Unprotected {
         //Console.WriteLine($"Key {key.ToStringBase16FormatHex()}");
         //Console.WriteLine($"Salt {salt.ToStringBase16FormatHex()}");
 
-        return new GcmUnwrapperChunked(key, Salt, encryptId, chunk);
+        return new GcmUnwrapperChunked(key, salt, encryptId, chunk);
 
         }
 

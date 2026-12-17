@@ -387,6 +387,8 @@ public class GcmWrapperChunked: GcmHandlerBase, IChunk {
         var count = Counter.NetworkOrder();
         Buffer.BlockCopy(count, 0, KdfInput, KeyBytes + SaltBytes, 8);
 
+        Console.WriteLine($"Encode {Counter}: {KdfInput.ToStringBase16FormatHex()}");
+
         // encode the chunk
         EncodeChunk(KdfInput, data, ciphertext);
 
@@ -484,6 +486,7 @@ public class GcmUnwrapperChunked : GcmHandlerBase, IChunk {
         // Update the key schedule
         var count = Counter.NetworkOrder();
         Buffer.BlockCopy(count, 0, KdfInput, KeyBytes + SaltBytes, 8);
+        Console.WriteLine($"Decode {Counter}: {KdfInput.ToStringBase16FormatHex()}");
 
         // encode the chunk
         DecodeChunk(KdfInput, data, ciphertext);

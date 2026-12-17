@@ -58,19 +58,24 @@ partial class Program {
         Logger.LogInformation("Start test {time}", System.DateTime.Now);
 
 
+        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(
+            EncryptMode.None, SignMode.Tree, 100, 10, false, 1);
 
         Goedel.XUnit.TestVarintSerialization.Test().TestSequence(
-            EncryptMode.None, SignMode.Tree, 100, 10, false, 1);
+            EncryptMode.Multiple, SignMode.Tree, 100, 10, false, 1);
         Goedel.XUnit.TestVarintSerialization.Test().TestSequence(
-            EncryptMode.None, SignMode.Tree, 100, 10, false, 1);
+            EncryptMode.Multiple, SignMode.Tree, 5000, 10, false, 1);
+
+
+
+
         Goedel.XUnit.TestVarintSerialization.Test().TestSequence(
-            EncryptMode.None, SignMode.Tree, 100, 10, false, 1);
+            EncryptMode.None, SignMode.Tree,5000, 10, false, 1);
         Goedel.XUnit.TestVarintSerialization.Test().TestSequence(
-            EncryptMode.None, SignMode.Tree, 100, 10, false, 1);
+            EncryptMode.Frame, SignMode.Tree, 100, 10, false, 1);
         Goedel.XUnit.TestVarintSerialization.Test().TestSequence(
-            EncryptMode.None, SignMode.Tree, 100, 10, false, 1);
-        Goedel.XUnit.TestVarintSerialization.Test().TestSequence(
-            EncryptMode.None, SignMode.Tree, 100, 10, false, 1);
+            EncryptMode.Frame, SignMode.Tree, 5000, 10, false, 1);
+
         Goedel.XUnit.TestVarintSerialization.Test().TestSequence(
             EncryptMode.None, SignMode.Tree, 100, 10, false, 1);
 

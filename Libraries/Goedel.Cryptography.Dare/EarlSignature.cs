@@ -62,7 +62,11 @@ public partial class EarlSignature {
 
     
 
-
+    /// <summary>Verify this signature against the manifest <paramref name="manifest"/>
+    /// using <paramref name="keyLocate"/> to obtain the public key.</summary>
+    /// <param name="keyLocate">Key location function.</param>
+    /// <param name="manifest">Frame manifest.</param>
+    /// <returns>True if and only if the signature is valid.</returns>
 
     public bool Verify(IKeyLocate keyLocate, byte[] manifest) {
         if (!keyLocate.TryFindPublicKey(KeyIdentifier, out var key)) {
@@ -70,17 +74,21 @@ public partial class EarlSignature {
             return false;
             }
 
-
+        // Handle the frame signature case
         if (Proof is null) {
             return key.VerifyManifest(manifest, Value);
             }
 
+        // Handle the tree digest case.
         byte[] apex = ExtractApex(manifest);
-
         return key.VerifyManifest(apex, Value);
 
         }
 
+    /// <summary>Construct the apex digest value for a tree signature using
+    /// <paramref name="manifest"/> for the frame manifest.</summary>
+    /// <param name="manifest">Frame manifest.</param>
+    /// <returns>The computed apex digest.</returns>
     public byte[] ExtractApex(byte[] manifest) {
         var digestId = DigestAlgorithm.ToCryptoAlgorithmID();
         var digest = digestId.CreateDigest();
@@ -91,16 +99,14 @@ public partial class EarlSignature {
         long frame = Frame ?? 0;
         long signer = Signer ?? 0;
         foreach (var proof in Proof) {
-
-
             var bit = ((frame & mask) > 0);
 
             if (bit | (frame > signer)) {
-                Console.WriteLine($"Proof  {proof.ToStringBase16(length: 4)} Apex  {apex.ToStringBase16(length: 4)}");
+                //Console.WriteLine($"Proof  {proof.ToStringBase16(length: 4)} Apex  {apex.ToStringBase16(length: 4)}");
                 apex = digest.CombineDigests(proof, apex);
                 }
             else {
-                Console.WriteLine($"Apex  {apex.ToStringBase16(length: 4)} Proof  {proof.ToStringBase16(length: 4)}");
+                //Console.WriteLine($"Apex  {apex.ToStringBase16(length: 4)} Proof  {proof.ToStringBase16(length: 4)}");
                 apex = digest.CombineDigests(apex, proof);
                 }
 
@@ -108,7 +114,7 @@ public partial class EarlSignature {
             mask <<= 1;
             }
 
-        Console.WriteLine($"Final Apex {apex.ToStringBase16(length: 4)}");
+        //Console.WriteLine($"Final Apex {apex.ToStringBase16(length: 4)}");
         return apex;
         }
 

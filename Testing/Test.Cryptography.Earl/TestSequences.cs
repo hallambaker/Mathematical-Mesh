@@ -393,7 +393,7 @@ public class TestVarintSerialization : UnitTestSet {
             var apex = partialSignature.ExtractApex(signed.EarlEnvelope.Trailer.Manifest);
 
             var test = treeSignature.EarlEnvelope.Trailer.ApexDigest;
-            Console.WriteLine($"Tree  {test.ToStringBase16(length: 4)} Leaf  {apex.ToStringBase16(length: 4)}");
+            //Console.WriteLine($"Tree  {test.ToStringBase16(length: 4)} Leaf  {apex.ToStringBase16(length: 4)}");
 
             apex.TestEqual(test);
 
