@@ -540,12 +540,12 @@
 			Multiple
 			Description
 				|Partial list of tree digests starting with the leaf node up to the apex.
-		Binary HintTree
-			Multiple
-			Description
-				|Full list of tree digests starting with the leaf node up to the apex and
-				|down to the root.
-		Binary Hint
+		//Binary HintTree
+		//	Multiple
+		//	Description
+		//		|Full list of tree digests starting with the leaf node up to the apex and
+		//		|down to the root.
+		//Binary Hint
 
 		Struct DareRecipient Recipients
 			Multiple

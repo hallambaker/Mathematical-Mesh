@@ -48,12 +48,12 @@ public partial class VDareEnvelopeReader : VDareReader {
     public ulong Version { get; private set; }
 
 
-    byte[] UnprotectedBytes;
+    byte[] UnprotectedBytes { get; }
     ///<summary>The parsed unprotected header.</summary> 
     public Unprotected? UnsignedHeader { get; private set; } = null;
 
 
-    byte[] ProtectedBytes;
+    byte[] ProtectedBytes { get; }
     ///<summary>The parsed content metadata header.</summary> 
     public ContentMeta? SignedHeader { get; private set; } = null;
 
@@ -69,9 +69,9 @@ public partial class VDareEnvelopeReader : VDareReader {
 
     /// <summary>If true, the envelope is encrypted.</summary>
     protected bool Encrypt { get; set; } = false;
-    CryptoAlgorithmId EncryptId;
+    CryptoAlgorithmId EncryptId { get; }
 
-    IChunk? Unwrapper = null;
+    IChunk? Unwrapper { get; } = null;
 
     /// <inheritdoc/>
     protected override void Disposing() {

@@ -3662,16 +3662,6 @@
             Partial list of tree digests starting with the leaf node up to the apex.
              </summary>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.Unprotected.HintTree">
-             <summary>
-            Full list of tree digests starting with the leaf node up to the apex and
-            down to the root.
-             </summary>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.Unprotected.Hint">
-            <summary>
-            </summary>
-        </member>
         <member name="P:Goedel.Cryptography.Dare.Unprotected.Recipients">
              <summary>
             A list of recipient key exchange information blocks.
@@ -3755,6 +3745,8 @@
         <member name="M:Goedel.Cryptography.Dare.Unprotected.GetUnwrapper(Goedel.Cryptography.IKeyLocate,System.Byte[])">
             <summary>Return a payload decryption instance.</summary>
             <param name="keyLocate">Key collection to be used to decode the key identifier.</param>
+            <param name="salt">Override for the salt value to allow decryption of incrementally
+            encrypted frames.</param>
             <returns>The decryption instance.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.Unprotected.Erase">
@@ -4203,21 +4195,6 @@
             <see cref="T:Goedel.Cryptography.Dare.EarlStreamDebug"/> with type identifier <paramref name="typeIdentifier"/>.</summary>
             <param name="fileName"></param>
             <param name="typeIdentifier"></param>
-            <returns>The <see cref="T:Goedel.Cryptography.Dare.EarlStreamDebug"/> created</returns>
-        </member>
-        <member name="M:Goedel.Cryptography.Dare.EarlStreamDebug.OpenRead(System.String)">
-            <summary>Open the file <paramref name="fileName"/> to read as an <see cref="T:Goedel.Cryptography.Dare.EarlStreamDebug"/>.</summary>
-            <param name="fileName">The file name.</param>
-            <returns>The <see cref="T:Goedel.Cryptography.Dare.EarlStreamDebug"/> created</returns>
-        </member>
-        <member name="M:Goedel.Cryptography.Dare.EarlStreamDebug.OpenWrite(System.String)">
-            <summary>Open the file <paramref name="fileName"/> to write as an <see cref="T:Goedel.Cryptography.Dare.EarlStreamDebug"/>.</summary>
-            <param name="fileName">The file name.</param>
-            <returns>The <see cref="T:Goedel.Cryptography.Dare.EarlStreamDebug"/> created</returns>
-        </member>
-        <member name="M:Goedel.Cryptography.Dare.EarlStreamDebug.OpenReadWrite(System.String)">
-            <summary>Open the file <paramref name="fileName"/> to read and write as an <see cref="T:Goedel.Cryptography.Dare.EarlStreamDebug"/>.</summary>
-            <param name="fileName">The file name.</param>
             <returns>The <see cref="T:Goedel.Cryptography.Dare.EarlStreamDebug"/> created</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.EarlStreamDebug.ReadVarint">
@@ -5061,11 +5038,21 @@
             </summary>
             <returns>The created index.</returns>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.IChunk.Salt">
-            <summary>The salt valye.</summary>
+        <member name="T:Goedel.Cryptography.Dare.GcmHandlerBase">
+            <summary>Base class for GCM handlers.</summary>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.IChunk.Key">
-            <summary>The primary key</summary>
+        <member name="P:Goedel.Cryptography.Dare.GcmHandlerBase.IvBytes">
+            <summary>The number of IV bytes, while the standard allows this to vary, 
+            constrained implementations make it fixed for practical purposes.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.GcmHandlerBase.SaltBytes">
+            <summary>Number of bytes in the salt.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.GcmHandlerBase.TagBytes">
+            <summary>Number of tag bytes.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.GcmHandlerBase.KeyBytes">
+            <summary>Number of key bytes.</summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.GcmHandlerBase.Key">
             <inheritdoc/>
@@ -5140,17 +5127,35 @@
             <param name="output">Buffer to receive recovered plaintext.</param>
             <param name="kdfIn">Input to the key schedule</param>
         </member>
+        <member name="T:Goedel.Cryptography.Dare.GcmWrapper">
+            <summary>GCM wrapper class.</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.GcmWrapper.#ctor(System.Byte[],System.Byte[],Goedel.Cryptography.CryptoAlgorithmId)">
+            <summary>Constructor, return a new instance.</summary>
+            <param name="key">The primary key value.</param>
+            <param name="salt">The salt value.</param>
+            <param name="algorithm">The encryption algorithm.</param>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.GcmWrapper.Encode(System.ReadOnlySpan{System.Byte})">
             <summary>Encode <paramref name="plaintext"/> and return the ciphertext 
             package consisting of the salt, ciphertext and tag encrypted under a new 
             derrived key.</summary>
             <param name="plaintext">The plaintext.</param>
-            <param name="salt">Salt value, guarantees uniqueness of key plus IV</param>
             <returns>The ciphertext package</returns>
         </member>
         <member name="T:Goedel.Cryptography.Dare.GcmWrapperChunked">
             <summary>Wrapper class providing chunked GCM encoding.</summary>
-            <param name="digest"></param>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.GcmWrapperChunked.InputChunk">
+            <inheritdoc/>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.GcmWrapperChunked.OutputChunk">
+            <inheritdoc/>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.GcmWrapperChunked.#ctor(System.Byte[],System.Byte[],Goedel.Cryptography.CryptoAlgorithmId,System.Int32)">
+            <summary>Constructor, return a new instance.</summary>
+            <param name="key">The primary key value.</param>
+            <param name="salt">The salt value.</param>
             <param name="algorithm"></param>
             <param name="chunkSize">The chunk size. This is intentionally restricted to the 
             range of a signed 32 bit integer. The internal counter in GCM is 32 bits after
@@ -5159,32 +5164,52 @@
             to be comfortably shorter than 2^31 bytes, specifying the chunk size
             as an integer enforces this constraint.</param>
         </member>
-        <member name="P:Goedel.Cryptography.Dare.GcmWrapperChunked.InputChunk">
-            <inheritdoc/>
-        </member>
-        <member name="P:Goedel.Cryptography.Dare.GcmWrapperChunked.OutputChunk">
-            <inheritdoc/>
-        </member>
         <member name="M:Goedel.Cryptography.Dare.GcmWrapperChunked.Chunk(System.ReadOnlySpan{System.Byte},System.Span{System.Byte})">
-            <summary>Encode the plaintext chunk <paramref name="plaintext"/> and write the
-            resulting plaintext and tag to the stream.</summary>
-            <param name="plaintext">The plaintext to encrypt. MUST be the exact length
-            specified in the constructor.</param>
+            <inheritdoc/>
         </member>
         <member name="M:Goedel.Cryptography.Dare.GcmWrapperChunked.Finalize(System.ReadOnlySpan{System.Byte},System.Span{System.Byte})">
             <inheritdoc/>
         </member>
+        <member name="T:Goedel.Cryptography.Dare.GcmUnwrapper">
+            <summary>GCM decryption handler.</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.GcmUnwrapper.#ctor(System.Byte[],System.Byte[],Goedel.Cryptography.CryptoAlgorithmId)">
+            <summary>Constructor, return a new instance.</summary>
+            <param name="key">The primary key value.</param>
+            <param name="salt">The salt value.</param>
+            <param name="algorithm"></param>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.GcmUnwrapper.Decode(System.ReadOnlySpan{System.Byte})">
+            <summary>Block decode.</summary>
+            <param name="ciphertext">The ciphertext to decode.</param>
+            <returns>The decrypted plaintext.</returns>
+        </member>
+        <member name="T:Goedel.Cryptography.Dare.GcmUnwrapperChunked">
+            <summary>Wrapper class providing chunked GCM decoding.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.GcmUnwrapperChunked.InputChunk">
+            <inheritdoc/>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.GcmUnwrapperChunked.OutputChunk">
+            <inheritdoc/>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.GcmUnwrapperChunked.#ctor(System.Byte[],System.Byte[],Goedel.Cryptography.CryptoAlgorithmId,System.Int32)">
+            <summary>Constructor, return a new instance.</summary>
+            <param name="key">The primary key value.</param>
+            <param name="salt">The salt value.</param>
+            <param name="algorithm"></param>
+            <param name="chunkSize">The chunk size. This is intentionally restricted to the 
+            range of a signed 32 bit integer. The internal counter in GCM is 32 bits after
+            which the cipher stream wraps allowing a trivial recovery attack. Thus the 
+            maximum secure chunk size is 2^39-256 bits. Since we expect blocks
+            to be comfortably shorter than 2^31 bytes, specifying the chunk size
+            as an integer enforces this constraint.</param>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.GcmUnwrapperChunked.Chunk(System.ReadOnlySpan{System.Byte},System.Span{System.Byte})">
-            <summary>Decrypt the ciphertext chunk <paramref name="ciphertext"/> and write the
-            resulting plaintext and tag to the stream.</summary>
-            <param name="ciphertext">The ciphertext to decrypt. MUST be the exact length
-            specified in the constructor.</param>
-            <param name="plaintext">The corresponding plaintext.</param>
+            <inheritdoc/>
         </member>
         <member name="M:Goedel.Cryptography.Dare.GcmUnwrapperChunked.Finalize(System.ReadOnlySpan{System.Byte},System.Span{System.Byte})">
-            <summary>Decode the final ciphertext chunk <paramref name="ciphertext"/> and write the
-            resulting plaintext and tag to the stream.</summary>
-            <param name="ciphertext">The plaintext to encrypt.</param>
+            <inheritdoc/>
         </member>
         <member name="T:Goedel.Cryptography.Dare.EnvelopeValidation">
             <summary>
@@ -5246,6 +5271,39 @@
             roots of trust for verification keys.</param>
             <param name="validation">Validation to be performed after decoding.</param>
             <returns>The decoded data.</returns>
+        </member>
+        <member name="T:Goedel.Cryptography.Dare.IChunk">
+            <summary>Chunked encryption/decryption interface.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.IChunk.InputChunk">
+            <summary>Number of bytes read on input.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.IChunk.OutputChunk">
+            <summary>Number of bytes written to output.</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.IChunk.Chunk(System.ReadOnlySpan{System.Byte},System.Span{System.Byte})">
+            <summary>Process a chunk of data.</summary>
+            <param name="input">The input data.</param>
+            <param name="output">The output data.</param>
+            <returns>The number of output bytes.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.IChunk.Finalize(System.ReadOnlySpan{System.Byte},System.Span{System.Byte})">
+            <summary>Process the final chunk of data.</summary>
+            <param name="input">The input data.</param>
+            <param name="output">The output data.</param>
+            <returns>The number of output bytes.</returns>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.IChunk.Salt">
+            <summary>The salt valye.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.IChunk.Key">
+            <summary>The primary key</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.IChunk.Transform(System.Byte[])">
+            <summary>Transform the input <paramref name="input"/> and return an array 
+            containing the result.</summary>
+            <param name="input">The input data.</param>
+            <returns>The result of applying the transformer.</returns>
         </member>
         <member name="T:Goedel.Cryptography.Dare.TrustResult">
             <summary>
@@ -8137,6 +8195,13 @@
         <member name="P:Goedel.Cryptography.Dare.VDareCatalog`1.EntriesBySecondaryId">
             <summary>The entries by the secondary key.</summary>
         </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareCatalog`1.NormalizeSecondaryKey(System.String)">
+            <summary>Normalize the secondary key <paramref name="key"/> to enable testing 
+            equality by matching. This may be used to map identifiers with DNS names to
+            all lower case and similar transformations.</summary>
+            <param name="key">The variable form.</param>
+            <returns>The normalized form.</returns>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.VDareCatalog`1.ReadInitial">
             <summary>Read the initial sequence record.</summary>
         </member>
@@ -8350,6 +8415,9 @@
         <member name="P:Goedel.Cryptography.Dare.VDareEnvelopeReader.Trailer">
             <summary>The parsed trailer.</summary> 
         </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareEnvelopeReader.Encrypt">
+            <summary>If true, the envelope is encrypted.</summary>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.Disposing">
             <inheritdoc/>
         </member>
@@ -8359,6 +8427,7 @@
             Only the initial version number is read from the stream.
             </summary>
             <param name="stream">The stream to read from.</param>
+            <param name="cryptoParameters">Cryptographic parameters to be used.</param>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.#ctor(System.Byte[])">
             <summary>
@@ -8367,9 +8436,29 @@
             </summary>
             <param name="bytes">The data to read.</param>
         </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.ReadBlocks(System.IO.Stream)">
+            <summary>Read blocks from the envelope and write the payload to 
+            <paramref name="streamOut"/></summary>
+            <param name="streamOut">Stream to write the payload blocks to.</param>
+            <returns>The total number of bytes written.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.ReadBlock(System.IO.Stream)">
+            <summary>Read a single block from the envelope and write the payload to 
+            <paramref name="streamOut"/>.</summary>
+            <param name="streamOut">Stream to write the payload blocks to.</param>
+            <returns>The total number of bytes written.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.Read(Goedel.Cryptography.Dare.VDareStream,Goedel.Cryptography.Dare.CryptoParameters)">
+            <summary>Read an envelope from <paramref name="streamIn"/> using the cryptographic
+            parameters <paramref name="cryptoParameters"/> to decrypt the payload.</summary>
+            <param name="streamIn">The stream from which the envelope is to be read.</param>
+            <param name="cryptoParameters">Cryptographic parameters to provide key discovery.</param>
+            <returns>The envelope data.</returns>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.Read(System.String,Goedel.Cryptography.Dare.CryptoParameters)">
             <summary>Read a single envelope from the file <paramref name="fileName"/></summary>
             <param name="fileName">The file to read.</param>
+            <param name="cryptoParameters">Cryptographic parameters to provide key discovery.</param>
             <returns>The envelope read.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeReader.ReadJson``1">
@@ -8436,6 +8525,9 @@
             Constructor creating an instance for an envelope of type 1 (i.e. indeterminate length chunks).
             </remarks>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareEnvelopeWriter.Stream">
+            <summary>The output stream.</summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.VDareEnvelopeWriter.Type">
             <summary>The envelope type, 0 or 1.</summary>
         </member>
@@ -8449,41 +8541,54 @@
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeWriter.#ctor(System.IO.Stream,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey},System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey})">
             <summary>DARE Envelope Writer opening with the unsigned and signed headers 
             as specified by <paramref name="signers"/> and <paramref name="protectedHeader"/>.</summary>
-            <param name="output"></param>
+            <param name="output">The output stream.</param>
             <param name="protectedHeader">The content metadata describing the payload.</param>
+            <param name="unprotected">The unprotected header.</param>
             <param name="signers">The set of signers.</param>
-            <param name="recipients"></param>
+            <param name="recipients">The set of encryption keys.</param>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeWriter.#ctor(Goedel.Cryptography.Dare.VDareStream,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey},System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey})">
             <summary>Convenience constructor, begin writing envelope to 
             <paramref name="output"/> with signed header <paramref name="protectedHeader"/>
             and signers <paramref name="signers"/>.
             </summary>
-            <param name="output"></param>
-            <param name="protectedHeader"></param>
-            <param name="signers"></param>
-            <param name="recipients"></param>
+            <param name="output">The output stream.</param>
+            <param name="protectedHeader">The content metadata describing the payload.</param>
+            <param name="unprotected">The unprotected header.</param>
+            <param name="signers">The set of signers.</param>
+            <param name="recipients">The set of encryption keys.</param>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeWriter.Write(Goedel.Cryptography.Dare.ContentMeta,System.Byte[],Goedel.Cryptography.Dare.CryptoParameters,Goedel.Cryptography.Dare.Unprotected,Goedel.Cryptography.CryptoAlgorithmId,Goedel.Cryptography.CryptoAlgorithmId)">
+            <summary></summary>
+            <param name="contentMeta">The content metadata describing the payload.</param>
+            <param name="unprotected">The unprotected header.</param>
+            <param name="data">The payload data.</param>
+            <param name="cryptoParameters">Cryptographic parameters.</param>
+            <param name="digestId">Digest algorithm.</param>
+            <param name="encryptionId">Encryption algorithm.</param>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeWriter.Write(Goedel.Cryptography.Dare.ContentMeta,System.Byte[],Goedel.Cryptography.Dare.Unprotected,System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey},System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey},Goedel.Cryptography.CryptoAlgorithmId,Goedel.Cryptography.CryptoAlgorithmId)">
             <summary>Write an envelope as a single shot.</summary>
-            <param name="output"></param>
-            <param name="contentMeta"></param>
-            <param name="data"></param>
-            <param name="unprotected"></param>
-            <param name="recipients"></param>
-            <param name="signers"></param>
-            <param name="digestId"></param>
-            <param name="encryptionId"></param>
+            <param name="contentMeta">The content metadata describing the payload.</param>
+            <param name="unprotected">The unprotected header.</param>
+            <param name="data">The payload data.</param>
+            <param name="signers">The set of signers.</param>
+            <param name="recipients">The set of encryption keys.</param>
+            <param name="digestId">Digest algorithm.</param>
+            <param name="encryptionId">Encryption algorithm.</param>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeWriter.Begin(Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey},System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey},Goedel.Cryptography.CryptoAlgorithmId,Goedel.Cryptography.CryptoAlgorithmId,System.Int32)">
             <summary>
             Begin writing the envelope data.
             </summary>
             <param name="contentMeta">The content metadata.</param>
-            <param name="recipients"></param>
+            <param name="unprotected">The unprotected header.</param>
+            <param name="recipients">The set of encryption keys.</param>
             <param name="signers">Optional signature keys to be used to sign the envelope data.. MUST match the
             list given in <see cref="M:Goedel.Cryptography.Dare.VDareEnvelopeWriter.End"/></param>
             <param name="digestId">The digest algorithm to use.</param>
+            <param name="encryptionId">Encryption algorithm.</param>
+            <param name="chunkSize">Size of chunks to be used in chunked payload encoding.</param>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeWriter.Write(System.Byte[])">
             <summary>
@@ -8534,6 +8639,8 @@
             <param name="contentMeta">The content metadata.</param>
             <param name="payload">The payload.</param>
             <param name="signers">The set of signing keys.</param>
+            <param name="recipients">The set of encryption keys.</param>
+            <param name="cryptoParameters">Cryptographic parameters.</param>
             <returns>The enveloped bytes</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareEnvelopeWriter.Write(System.String,System.Byte[],Goedel.Cryptography.Dare.CryptoParameters,System.String,System.Int32)">
@@ -8543,6 +8650,7 @@
             <param name="data">The file data</param>
             <param name="cryptoParameters"></param>
             <param name="contentType">The content metadata.</param>
+            <param name="chunkSize">Size of chunks to be used in chunked payload encoding.</param>
         </member>
         <member name="T:Goedel.Cryptography.Dare.VDareLog">
             <summary>A log file in DARE framing.</summary>
@@ -8584,6 +8692,18 @@
         <member name="T:Goedel.Cryptography.Dare.VDareSequence">
             <summary>Sequence access support.</summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareSequence.FrameIndexToEntry">
+            <summary>Dictionary mapping the frame number to the 
+            entry index of that frame.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareSequence.StartToEntry">
+            <summary>Dictionary mapping the frame start position to the 
+            entry index of that frame.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareSequence.EndToEntry">
+            <summary>Dictionary mapping the frame end position (i.e.
+            start of the next frame) to the entry index of that frame.</summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.VDareSequence.IndexFirst">
             <summary>Index record of the first entry in the sequence.</summary>
         </member>
@@ -8608,11 +8728,24 @@
         <member name="P:Goedel.Cryptography.Dare.VDareSequence.NextFrame">
             <summary>Position of the next frame.</summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareSequence.ApexDigest">
+            <summary>The apex digest.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareSequence.FrameDigest">
+            <summary>The digest of the frame manifest.</summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.VDareSequence.DataEncoding">
             <summary>The data encoding for the frame mestadata.</summary>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.Disposing">
             <inheritdoc/>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareSequence.CryptoParameters">
+            <summary>Cryptographic parameters for the sequence as specified in 
+            frame 0.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareSequence.KeyLocate">
+            <summary>The key location delegate.</summary>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.#ctor(Goedel.Cryptography.Dare.VDareStream,Goedel.Protocol.DataEncoding)">
             <summary>
@@ -8626,11 +8759,17 @@
             type <paramref name="typeIdentifier"/>.</summary>
             <param name="fileName">The file type.</param>
             <param name="typeIdentifier">The type identifier.</param>
+            <param name="cryptoParameters">Cryptographic parameters to apply to the entire
+            sequence.</param>
+            <param name="contentMeta">Content metadata for the sequence entries.</param>
+            <param name="signMode">The signature mode.</param>
+            <param name="encryptMode">The encryption mode.</param>
             <returns>The <see cref="T:Goedel.Cryptography.Dare.VDareSequence"/> instance.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.Open(System.String,Goedel.Cryptography.IKeyLocate)">
             <summary>Open an existing sequene in file <paramref name="fileName"/></summary>
             <param name="fileName">The file type.</param>
+            <param name="keyLocate">Key location instance to be used to resolve key lookups.</param>
             <returns>The <see cref="T:Goedel.Cryptography.Dare.VDareSequence"/> instance.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.Intern(System.Int64,System.Int64,System.Int64,System.Int64,Goedel.Cryptography.Dare.Unprotected,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Byte[])">
@@ -8662,16 +8801,38 @@
             <param name="entry">The payload to add.</param>
             <param name="contentMeta">Content metadata.</param>
             <param name="index">If true, index the entry.</param>
+            <param name="signMode">The signature mode.</param>
+            <param name="encryptMode">The encryption mode.</param>
+            <param name="cryptoParameters">Cryptographic parameters to be used for the 
+            frame. If not null, override the parameters for the sequence.</param>
             <returns>The entry index for the added envelope.</returns>
         </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.MakeTrailer">
+            <inheritdoc/>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.CheckApexDigest(Goedel.Cryptography.Dare.EarlEnvelope)">
+            <summary>Compute the apex digest for the envelope <paramref name="envelope"/>
+            and verify that it is correct.</summary>
+            <param name="envelope">The envelope to verify.</param>
+            <returns>True if the apex digest is correct, otherwise false.</returns>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.GetFrameSignature(Goedel.Cryptography.Dare.VDareEntryIndex,Goedel.Cryptography.Dare.VDareEntryIndex,System.String)">
-            <summary>Return a complete signature for the frame <paramref name="frame"/></summary>
-            <param name="frame">The frame to return the signature for.</param>
-            <param name="signer">Frame containing the signature to be used.</param>
+            <summary>Return a complete signature for the frame <paramref name="leafFrame"/></summary>
+            <param name="leafFrame">The frame to return the signature for.</param>
+            <param name="apexFrame">The frame containing the signed apex.</param>
             <param name="keyIdentifier">Identifier of the key to return the 
             signature for.</param>
             <returns></returns>
             <exception cref="T:Goedel.Utilities.NYI"></exception>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.ComputeSubTree(System.Byte[],System.Collections.Generic.List{System.Byte[]},System.Int64,System.Int64)">
+            <summary>Compute a sub tree for the frame <paramref name="frame"/> up to the 
+            enclosure node <paramref name="maskMax"/>.</summary>
+            <param name="frameDigest">Frame digest of the frame.</param>
+            <param name="proof">The proof tree for the frame.</param>
+            <param name="frame">The frame number.</param>
+            <param name="maskMax">Maximum mask value to compute the tree up to.</param>
+            <returns>The computed apex.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.GetFramePosition(System.Int64)">
             <summary>
@@ -8740,6 +8901,20 @@
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.AppendEnd">
             <summary>Close an entry.</summary>
         </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.Erase(Goedel.Cryptography.Dare.VDareEntryIndex)">
+            <summary>Erase the entry<paramref name="index"/> rendering the contents 
+            irretrievable.</summary>
+            <param name="index">The entry to erase.</param>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadPayload(Goedel.Cryptography.Dare.VDareEntryIndex,System.Boolean,Goedel.Cryptography.IKeyLocate)">
+            <summary>Read the payload of the frame <paramref name="index"/> and return as
+            a byte array.</summary>
+            <param name="index">The frame to read.</param>
+            <param name="checkDigest">If true, check the digest of the payload as it is read.</param>
+            <param name="keyLocate">Key location instance to be used to obtain
+            decryption keys.</param>
+            <returns>The plaintext payload bytes.</returns>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadNext">
             <summary>Read the next entry in the sequence.</summary>
             <returns></returns>
@@ -8755,6 +8930,11 @@
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadPositionPrevious(System.Int64)">
             <summary>Read the next entry in the sequence.</summary>
             <returns></returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareSequence.ReadAt(System.Int64)">
+            <summary>Read the frame at frame number <paramref name="frame"/>.</summary>
+            <param name="frame">Number of the frame to be read.</param>
+            <returns>The frame index.</returns>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareSequence.GetValue``1(Goedel.Cryptography.Dare.VDareEntryIndex)">
             <summary>Return the payload data for the entry described by <paramref name="index"/>
@@ -8863,6 +9043,10 @@
         <member name="P:Goedel.Cryptography.Dare.VDareStream.Stream">
             <summary>The underlying file stream.</summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareStream.InternDelegate">
+            <summary>Intern delagate, returns a <see cref="T:Goedel.Cryptography.Dare.VDareEntryIndex"/> index
+            from the specified parameters.</summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.VDareStream.Length">
             <summary>Length of the stream.</summary>
         </member>
@@ -8871,6 +9055,9 @@
         </member>
         <member name="P:Goedel.Cryptography.Dare.VDareStream.Position">
             <summary>Get or set the position in the file.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareStream.NextFrame">
+            <summary>Frame number of the next frame to be written.</summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.VDareStream.StartData">
             <summary>Start of the data section.</summary>
@@ -8898,6 +9085,31 @@
             <param name="fileShare">The file sharing mode.</param>
             <param name="stream">The stream to use.</param>
         </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareStream.Intern(System.Int64,System.Int64,System.Int64,System.Int64,Goedel.Cryptography.Dare.Unprotected,Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Byte[])">
+            <summary>Intern the specified frame parameters and return a new
+            <see cref="T:Goedel.Cryptography.Dare.VDareEntryIndex"/>.</summary>
+            <param name="start">Firat byte of the frame (including the frame 
+            length specifier).</param>
+            <param name="length">Length of the frame in bytes (including the 
+            frame length specifiers).</param>
+            <param name="payloadStart">First byte of the payload (excluding the
+            length specifier)</param>
+            <param name="payloadLength">Length of the payload in bytes (excluding the
+            length specifier)</param>
+            <param name="unprotected">The parsed unprotected header.</param>
+            <param name="contentMeta">The parsed signed header.</param>
+            <param name="trailer">The parsed trailer.</param>
+            <param name="payload">The payload (optional).</param>
+            <returns>The entry index.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareStream.Create(System.String,System.String,System.Byte[])">
+            <summary>Create a new file with name <paramref name="fileName"/> and open an
+            <see cref="T:Goedel.Cryptography.Dare.VDareStream"/> with type identifier <paramref name="typeIdentifier"/>.</summary>
+            <param name="directory">The directory in which the file is located.</param>
+            <param name="fileName">The file name.</param>
+            <param name="typeIdentifier">The stream type identifier.</param>
+            <returns>The <see cref="T:Goedel.Cryptography.Dare.VDareStream"/> created</returns>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.VDareStream.Create(System.String,System.Byte[])">
             <summary>Create a new file with name <paramref name="fileName"/> and open an
             <see cref="T:Goedel.Cryptography.Dare.VDareStream"/> with type identifier <paramref name="typeIdentifier"/>.</summary>
@@ -8909,7 +9121,8 @@
             <summary>Open</summary>
             <param name="fileName">Stream to open.</param>
             <param name="typeIdentifier">The identifier type bytes.</param>
-            <returns></returns>
+            <param name="fileAccess">The file access mode.</param>
+            <returns>The stream.</returns>
             <exception cref="T:Goedel.Utilities.NYI"></exception>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareStream.CloseStream">
@@ -9135,8 +9348,23 @@
             <summary>Read the previous frame.</summary>
             <returns>The frame data read.</returns>
         </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareStream.ReadBlock(System.IO.Stream,Goedel.Cryptography.Dare.IChunk,System.Int32,System.Security.Cryptography.HashAlgorithm)">
+            <summary>Read a block from the stream.</summary>
+            <param name="streamOut">Otput stream to write the block to.</param>
+            <param name="Unwrapper">Unwrapper function.</param>
+            <param name="lengthBlock">Length of the block in the input stream.</param>
+            <param name="digest">Optional digest function, if not null, 
+            the payload bytes are fed in.</param>
+            <returns>The number of bytes read.</returns>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.VDareStream.Flush">
             <summary>Flush writes to the stream.</summary>
+        </member>
+        <member name="T:Goedel.Cryptography.Dare.VDareWriter">
+            <summary>Base class for DARE writers.</summary>
+        </member>
+        <member name="F:Goedel.Cryptography.Dare.VDareWriter.Signers">
+            <summary>The set of signature keys.</summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.VDareWriter.Unprotected">
             <summary>The parsed unprotected header.</summary> 
@@ -9144,8 +9372,35 @@
         <member name="P:Goedel.Cryptography.Dare.VDareWriter.ContentMeta">
             <summary>The parsed unprotected header.</summary> 
         </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.MetadataBytes">
+            <summary>The metadata bytes.</summary>
+        </member>
         <member name="P:Goedel.Cryptography.Dare.VDareWriter.Trailer">
             <summary>The parsed trailer.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.Sign">
+            <summary>If true, the payload and sianged header are signed.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.SignMode">
+            <summary>The signature mode.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.EncryptMode">
+            <summary>The encryption mode.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.Encrypt">
+            <summary>If true, the payload is encrypted.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.Digest">
+            <summary>The digest algorithm.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.GcmWrapperChunked">
+            <summary>The chunked encryption wrapper.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.DigestId">
+            <summary>The digest identifier.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.EncryptionId">
+            <summary>The encryption identifier.</summary>
         </member>
         <member name="P:Goedel.Cryptography.Dare.VDareWriter.MetadataDigest">
             <summary>The metadata digest.</summary>
@@ -9153,11 +9408,63 @@
         <member name="P:Goedel.Cryptography.Dare.VDareWriter.PayloadDigest">
             <summary>The payload digest.</summary>
         </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.Salt">
+            <summary>The salt.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.Malt">
+            <summary>The malt derrived from the salt by passing it through the 
+            digest function.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.Manifest">
+            <summary>The manifest value.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.WritePayloadDigest">
+            <summary>If true, write out the payload digest.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.WriteManifest">
+            <summary>If true, write out the manifest.</summary>
+        </member>
+        <member name="P:Goedel.Cryptography.Dare.VDareWriter.ExchangePosition">
+            <summary>Position of the key exchange.</summary>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareWriter.Initialize(Goedel.Cryptography.Dare.ContentMeta,Goedel.Cryptography.Dare.Unprotected,System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey},System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey},Goedel.Cryptography.CryptoAlgorithmId,Goedel.Cryptography.CryptoAlgorithmId,System.Byte[],System.Byte[],System.Int32,Goedel.Cryptography.EncryptMode,Goedel.Cryptography.SignMode)">
+            <summary>Initialize the writer.</summary>
+            <param name="contentMeta">The content metadata.</param>
+            <param name="unprotected">The unprotected header.</param>
+            <param name="recipients">The recipients (for an encrypted message)</param>
+            <param name="signers">The signature keys.</param>
+            <param name="digestId">The digest algorithm identifier.</param>
+            <param name="encryptionId">The encryption algorithm identifier.</param>
+            <param name="key">The primary encryption key.</param>
+            <param name="salt">The encryption salt value.</param>
+            <param name="chunkSize">The chunk size.</param>
+            <param name="encryptMode">The encryption mode.</param>
+            <param name="signMode">The signature mode.</param>
+        </member>
         <member name="M:Goedel.Cryptography.Dare.VDareWriter.KeyExchange(System.Byte[],System.Collections.Generic.IEnumerable{Goedel.Cryptography.CryptographicKey})">
             <summary>
             Perform a new key exchange and 
             </summary>
             <returns></returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareWriter.GetPayload(System.Byte[],System.Int32)">
+            <summary>Get the payload plai8ntext.</summary>
+            <param name="data">The payload data.</param>
+            <param name="chunkSize">The chunk size.</param>
+            <returns>The plaintext.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareWriter.Chunk(System.ReadOnlySpan{System.Byte})">
+            <inheritdoc/>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareWriter.Finalize(System.ReadOnlySpan{System.Byte})">
+            <inheritdoc/>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareWriter.MeasureTrailer">
+            <summary>Compute the size of the trailer.</summary>
+            <returns>The number of trailer bytes.</returns>
+        </member>
+        <member name="M:Goedel.Cryptography.Dare.VDareWriter.MakeTrailer">
+            <summary>Construct the trailer.</summary>
         </member>
         <member name="M:Goedel.Cryptography.Dare.VDareWriter.GetManifest(Goedel.Cryptography.CryptoAlgorithmId,System.Byte[],System.Byte[],System.Byte[])">
             <summary>

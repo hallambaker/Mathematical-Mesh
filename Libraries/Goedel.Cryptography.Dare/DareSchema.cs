@@ -20,7 +20,7 @@
 //  THE SOFTWARE.
 //  
 //  
-//  This file was automatically generated at 12/16/2026 10:28:18 PM
+//  This file was automatically generated at 12/17/2026 8:03:12 PM
 //   
 //  Changes to this file may be overwritten without warning
 //  
@@ -1887,19 +1887,6 @@ public partial class Unprotected : Dare {
 	[JsonPropertyName("ProofTree")]
 	public virtual List<byte[]>?					ProofTree  {get; set;}
     /// <summary>
-    ///Full list of tree digests starting with the leaf node up to the apex and
-    ///down to the root.
-    /// </summary>
-
-	[JsonPropertyName("HintTree")]
-	public virtual List<byte[]>?					HintTree  {get; set;}
-    /// <summary>
-    /// </summary>
-
-	[JsonPropertyName("Hint")]
-	public virtual byte[]?					Hint  {get; set;} //
-
-    /// <summary>
     ///A list of recipient key exchange information blocks.
     /// </summary>
 
@@ -2003,12 +1990,6 @@ public partial class Unprotected : Dare {
 		new PropertyListBinary ("ProofTree", 
 					(data, value) => {(data as Unprotected).ProofTree = value;}, 
 					data => (data as Unprotected).ProofTree ),
-		new PropertyListBinary ("HintTree", 
-					(data, value) => {(data as Unprotected).HintTree = value;}, 
-					data => (data as Unprotected).HintTree ),
-		new PropertyBinary ("Hint", 
-					(data, value) => {(data as Unprotected).Hint = value;}, 
-					data => (data as Unprotected).Hint ),
 		new PropertyListStruct ("recipients", typeof (DareRecipient),
 					(data, value) => {(data as Unprotected).Recipients = value as List<DareRecipient>;}, 
 					data => (data as Unprotected).Recipients,
@@ -2056,17 +2037,15 @@ public partial class Unprotected : Dare {
 			{ "sigs", _properties [7]},
 			{ "apex", _properties [8]},
 			{ "ProofTree", _properties [9]},
-			{ "HintTree", _properties [10]},
-			{ "Hint", _properties [11]},
-			{ "recipients", _properties [12]},
-			{ "Frame", _properties [13]},
-			{ "Salt", _properties [14]},
-			{ "Malt", _properties [15]},
-			{ "Chunk", _properties [16]},
-			{ "TreePosition", _properties [17]},
-			{ "IndexPosition", _properties [18]},
-			{ "ExchangePosition", _properties [19]},
-			{ "SequenceIndex", _properties [20]}}, __Tag,
+			{ "recipients", _properties [10]},
+			{ "Frame", _properties [11]},
+			{ "Salt", _properties [12]},
+			{ "Malt", _properties [13]},
+			{ "Chunk", _properties [14]},
+			{ "TreePosition", _properties [15]},
+			{ "IndexPosition", _properties [16]},
+			{ "ExchangePosition", _properties [17]},
+			{ "SequenceIndex", _properties [18]}}, __Tag,
 		() => new Unprotected(), () => [], () => [], null, Generic: false);
 
 

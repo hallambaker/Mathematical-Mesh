@@ -261,6 +261,14 @@
             <returns>The request body as an array.</returns>
             <exception cref="T:Goedel.Utilities.NYI"></exception>
         </member>
+        <member name="M:Goedel.IO.Extension.SafePath(System.String,System.String,System.String)">
+            <summary>Return a path to the file <paramref name="fileName"/> in directory
+            <paramref name="directory"/>, ignoring any path elements in <paramref name="fileName"/>.</summary>
+            <param name="directory">The directory.</param>
+            <param name="fileName">The filename (directory and relative path elements are ignored).</param>
+            <param name="extension">If not null, the extension is changed to this value.</param>
+            <returns>The safe path.</returns>
+        </member>
         <member name="T:Goedel.IO.FileStatus">
             <summary>Specify the file status</summary>
         </member>

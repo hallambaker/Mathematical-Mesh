@@ -39,15 +39,15 @@ public  class VDareSequence : VDareWriter {
 
     /// <summary>Dictionary mapping the frame number to the 
     /// entry index of that frame.</summary>
-    public Dictionary<long, VDareEntryIndex> FrameIndexToEntry { get; } = new();
+    public Dictionary<long, VDareEntryIndex> FrameIndexToEntry { get; } = [];
 
     /// <summary>Dictionary mapping the frame start position to the 
     /// entry index of that frame.</summary>
-    public Dictionary<long, VDareEntryIndex> StartToEntry { get; } = new();
+    public Dictionary<long, VDareEntryIndex> StartToEntry { get; } = [];
 
     /// <summary>Dictionary mapping the frame end position (i.e.
     /// start of the next frame) to the entry index of that frame.</summary>
-    public Dictionary<long, VDareEntryIndex> EndToEntry { get; } = new();
+    public Dictionary<long, VDareEntryIndex> EndToEntry { get; } = [];
     /// <summary>Index record of the first entry in the sequence.</summary>
     public virtual VDareEntryIndex? IndexFirst { get; private set; }
 
@@ -137,11 +137,11 @@ public  class VDareSequence : VDareWriter {
 
 
         var stream = VDareStream.Create(fileName, DareConstants.TypeIdentifierDareSequence) ;
-        var result = new VDareSequence(stream);
+        var result = new VDareSequence(stream) {
+            //stream.InternDelegate = result.Intern;
 
-        //stream.InternDelegate = result.Intern;
-
-        result.CryptoParameters = cryptoParameters;
+            CryptoParameters = cryptoParameters
+            };
         result.WriteInitial(cryptoParameters, contentMeta, encryptMode, signMode);
 
 
@@ -203,7 +203,7 @@ public  class VDareSequence : VDareWriter {
             };
 
 
-        var previous = PreviousFrame(entry.Frame);
+        //var previous = PreviousFrame(entry.Frame);
         //Console.WriteLine($"Entry {entry.Frame}  Start {entry.Start}   Previous {previous} Tree {entry.EarlEnvelope.UnsignedHeader.TreePosition}");
 
         FrameIndexToEntry.AddSafe(entry.Frame, entry);
@@ -219,7 +219,7 @@ public  class VDareSequence : VDareWriter {
                 EncryptMode encryptMode = EncryptMode.None,
                 SignMode signMode = SignMode.None) {
 
-        IndexFirst = Append(Array.Empty<byte>(), cryptoParameters, contentMeta, true,
+        IndexFirst = Append([], cryptoParameters, contentMeta, true,
             encryptMode:encryptMode, signMode:signMode);
         //IndexLast = IndexFirst;
         }
@@ -329,9 +329,9 @@ public  class VDareSequence : VDareWriter {
 
             }
         Console.WriteLine();
-        if (envelope.Trailer.Hint is not null) {
-            DumpDigest("Hint", envelope.Trailer.Hint);
-            }
+        //if (envelope.Trailer.Hint is not null) {
+        //    DumpDigest("Hint", envelope.Trailer.Hint);
+        //    }
         DumpDigest("ApexDigest", envelope.Trailer.ApexDigest);
 
         Console.WriteLine();
@@ -353,13 +353,12 @@ public  class VDareSequence : VDareWriter {
             ApexDigest = FrameDigest;
             Trailer.ApexDigest = ApexDigest;
             Trailer.ProofTree = [];
-            Trailer.HintTree = [];
+            //Trailer.HintTree = [];
             return;
             }
 
         var proofTree = new List<byte[]>();
-        var hintTree = new List<byte[]>();
-        byte[] hint= null;
+        //byte[] hint= null;
 
         var lastProof = FrameLast.Trailer.ProofTree;
         var lastApex = FrameLast.Trailer.ApexDigest;
@@ -377,17 +376,12 @@ public  class VDareSequence : VDareWriter {
 
         if (bit) {
             apex = AddProof(proofTree, left, FrameDigest, true);
-            hint = FrameDigest;
+            //hint = FrameDigest;
             uncarry = false;
             }
         else {
-            apex = FrameDigest;
-
             var xLeft = Prior(lastProof, lastApex, prior++);
             left = AddProof(proofTree, xLeft, left, false);
-
-
-            uncarry = true;
             }
         index &= ~mask;
         mask <<= 1;
@@ -412,7 +406,7 @@ public  class VDareSequence : VDareWriter {
                 else if (carry) {
                     //Console.WriteLine($"Carry {mask:B8}");
                     left = Prior(lastProof, lastApex, prior++);
-                    hint = apex;
+                    //hint = apex;
                     apex = AddProof(proofTree, left, apex, true);
                     }
                 else {
@@ -446,7 +440,7 @@ public  class VDareSequence : VDareWriter {
         ApexDigest = apex;
         Trailer.ApexDigest = ApexDigest;
         Trailer.ProofTree = proofTree;
-        Trailer.Hint = hint;
+        //Trailer.Hint = hint;
         }
 
 

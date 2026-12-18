@@ -37,13 +37,13 @@ using Xunit;
 
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace Goedel.XUnit;
-
 
 #pragma warning disable xUnit1026
 #pragma warning disable IDE0060
+#pragma warning disable IDE0130
 
 
+namespace Goedel.XUnit;
 
 
 
@@ -319,7 +319,7 @@ public class TestVarintSerialization : UnitTestSet {
         }
 
 
-    bool VerifyEncrypted(VDareSequence sequence1, List<byte[]> dataList, IKeyLocate keyLocate) {
+    static bool VerifyEncrypted(VDareSequence sequence1, List<byte[]> dataList, IKeyLocate keyLocate) {
         var filename = sequence1.Filename;
         sequence1.CloseStream(); // close the stream so we can reopen for read.
 
@@ -346,17 +346,19 @@ public class TestVarintSerialization : UnitTestSet {
         }
 
 
-    bool VerifySigned(VDareSequence sequence1, List<byte[]> dataList, IKeyLocate keyLocate) {
+    static bool VerifySigned(VDareSequence sequence1, List<byte[]> dataList, IKeyLocate keyLocate) {
         var filename = sequence1.Filename;
         sequence1.CloseStream(); // close the stream so we can reopen for read.
 
 
-        var empty = new KeyCollectionCore();
+        //var empty = new KeyCollectionCore();
 
         using var sequence = VDareSequence.Open(filename, keyLocate);
         foreach (var data in dataList) {
             var envelope = sequence.ReadNext();
             var payload = sequence.ReadPayload(envelope, true);
+
+            data.TestEqual(payload);
 
             sequence1.CheckApexDigest(envelope.EarlEnvelope);
 
@@ -381,7 +383,7 @@ public class TestVarintSerialization : UnitTestSet {
         
     //    }
 
-    bool CheckProofs(IKeyLocate keyLocate, VDareEntryIndex treeSignature, VDareSequence sequence) {
+    static bool CheckProofs(IKeyLocate keyLocate, VDareEntryIndex treeSignature, VDareSequence sequence) {
 
         for (var i = 0; i < treeSignature.Frame; i++) {
             var signed = sequence.ReadAt(i);
