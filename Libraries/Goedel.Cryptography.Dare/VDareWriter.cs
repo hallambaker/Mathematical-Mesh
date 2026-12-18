@@ -27,11 +27,11 @@ namespace Goedel.Cryptography.Dare;
 
 
 
-
+/// <summary>Base class for DARE writers.</summary>
 public class VDareWriter : Disposable {
 
 
-
+    /// <summary>The set of signature keys.</summary>
     protected IEnumerable<CryptographicKey> Signers;
     //protected IEnumerable<CryptographicKey> Recipients;
 
@@ -41,24 +41,34 @@ public class VDareWriter : Disposable {
     ///<summary>The parsed unprotected header.</summary> 
     public ContentMeta? ContentMeta { get; protected set; } = null;
 
+    /// <summary>The metadata bytes.</summary>
     protected byte[]? MetadataBytes { get; set; }
 
     ///<summary>The parsed trailer.</summary>
     public Unprotected? Trailer { get; protected set; } = null;
 
+    /// <summary>If true, the payload and sianged header are signed.</summary>
     protected bool Sign { get; set; } = false;
 
+    /// <summary>The signature mode.</summary>
     protected SignMode SignMode { get; set; } = SignMode.Frame;
 
+    /// <summary>The encryption mode.</summary>
     protected EncryptMode EncryptMode { get; set; } = EncryptMode.Frame;
 
+    /// <summary>If true, the payload is encrypted.</summary>
     protected bool Encrypt { get; set; } = false;
 
+    /// <summary>The digest algorithm.</summary>
     protected HashAlgorithm? Digest { get; set; } = null;
 
+    /// <summary>The chunked encryption wrapper.</summary>
     protected IChunk GcmWrapperChunked { get; set; } = null;
 
+    /// <summary>The digest identifier.</summary>
     protected CryptoAlgorithmId DigestId { get; set; }
+
+    /// <summary>The encryption identifier.</summary>
     protected CryptoAlgorithmId EncryptionId { get; set; }
 
     ///<summary>The metadata digest.</summary>
@@ -67,19 +77,41 @@ public class VDareWriter : Disposable {
     ///<summary>The payload digest.</summary>
     public byte[]? PayloadDigest { get; protected set; } = null;
 
+    /// <summary>The salt.</summary>
     public byte[]? Salt { get; protected set; } = null;
+
+    /// <summary>The malt derrived from the salt by passing it through the 
+    /// digest function.</summary>
     public byte[]? Malt { get; protected set; } = null;
+
+    /// <summary>The manifest value.</summary>
     public byte[]? Manifest { get; protected set; } = null;
 
-
+    /// <summary>If true, write out the payload digest.</summary>
     public bool WritePayloadDigest { get; set; } = true;
+
+    /// <summary>If true, write out the manifest.</summary>
     public bool WriteManifest { get; set; } = true;
     byte[]? CiphertextBuffer { get; set; }
 
 
     private byte[] Key { get; set; } = null;
+
+    /// <summary>Position of the key exchange.</summary>
     public long? ExchangePosition { get; set; } = 0;
 
+    /// <summary>Initialize the writer.</summary>
+    /// <param name="contentMeta">The content metadata.</param>
+    /// <param name="unprotected">The unprotected header.</param>
+    /// <param name="recipients">The recipients (for an encrypted message)</param>
+    /// <param name="signers">The signature keys.</param>
+    /// <param name="digestId">The digest algorithm identifier.</param>
+    /// <param name="encryptionId">The encryption algorithm identifier.</param>
+    /// <param name="key">The primary encryption key.</param>
+    /// <param name="salt">The encryption salt value.</param>
+    /// <param name="chunkSize">The chunk size.</param>
+    /// <param name="encryptMode">The encryption mode.</param>
+    /// <param name="signMode">The signature mode.</param>
     protected void Initialize(
             ContentMeta contentMeta,
             Unprotected? unprotected = null,
@@ -220,13 +252,16 @@ public class VDareWriter : Disposable {
         return result;
         }
 
-
+    /// <summary>Get the payload plai8ntext.</summary>
+    /// <param name="data">The payload data.</param>
+    /// <param name="chunkSize">The chunk size.</param>
+    /// <returns>The plaintext.</returns>
     protected byte[] GetPayload(byte[] data, int chunkSize = 0) =>
         Encrypt ? GcmWrapperChunked.Transform(data) : data;
 
 
 
-
+    /// <inheritdoc/>
     public ReadOnlySpan<byte> Chunk(ReadOnlySpan<byte> plaintext) {
         if (!Encrypt) {
             return plaintext;
@@ -239,6 +274,8 @@ public class VDareWriter : Disposable {
         return span;
         }
 
+
+    /// <inheritdoc/>
     public ReadOnlySpan<byte> Finalize(ReadOnlySpan<byte> plaintext) {
         if (!Encrypt) {
             return plaintext;
@@ -252,15 +289,15 @@ public class VDareWriter : Disposable {
         }
 
 
-
+    /// <summary>Compute the size of the trailer.</summary>
+    /// <returns>The number of trailer bytes.</returns>
     protected int MeasureTrailer() {
         MakeTrailer();
-
         var trailerBytes = Trailer.GetBytes();
-
         return trailerBytes.Length;
         }
 
+    /// <summary>Construct the trailer.</summary>
     protected virtual void MakeTrailer() {
         if (PayloadDigest is not null) {
             Trailer ??= new();

@@ -37,7 +37,8 @@ public class VDareStream : Disposable {
 
     Stream? stream = null;
 
-
+    /// <summary>Intern delagate, returns a <see cref="VDareEntryIndex"/> index
+    /// from the specified parameters.</summary>
     public virtual InternDelegate InternDelegate { get; set; } = Intern;
 
     /// <summary>Length of the stream.</summary>
@@ -52,6 +53,7 @@ public class VDareStream : Disposable {
         set => Stream.Position = value;
         }
 
+    /// <summary>Frame number of the next frame to be written.</summary>
     public long NextFrame { get; set; }
 
     /// <summary>Start of the data section.</summary>
@@ -171,7 +173,8 @@ public class VDareStream : Disposable {
     /// <summary>Open</summary>
     /// <param name="fileName">Stream to open.</param>
     /// <param name="typeIdentifier">The identifier type bytes.</param>
-    /// <returns></returns>
+    /// <param name="fileAccess">The file access mode.</param>
+    /// <returns>The stream.</returns>
     /// <exception cref="NYI"></exception>
     public static VDareStream Open(
                 string fileName,
@@ -828,7 +831,13 @@ public class VDareStream : Disposable {
 
 
 
-    
+    /// <summary>Read a block from the stream.</summary>
+    /// <param name="streamOut">Otput stream to write the block to.</param>
+    /// <param name="Unwrapper">Unwrapper function.</param>
+    /// <param name="lengthBlock">Length of the block in the input stream.</param>
+    /// <param name="digest">Optional digest function, if not null, 
+    /// the payload bytes are fed in.</param>
+    /// <returns>The number of bytes read.</returns>
     public int ReadBlock(
              Stream streamOut,
              IChunk? Unwrapper,
@@ -848,14 +857,13 @@ public class VDareStream : Disposable {
 
         return Unwrapper is not null ? 
                 ReadBlockEncrypted(streamOut, lengthBlock, Unwrapper, digest) : 
-                ReadBlockPlaintext(streamOut, lengthBlock, Unwrapper, digest);
+                ReadBlockPlaintext(streamOut, lengthBlock, digest);
         }
 
 
 
     int ReadBlockPlaintext(
-                Stream streamOut, int lengthBlock, IChunk? Unwrapper,
-             HashAlgorithm? digest) {
+                Stream streamOut, int lengthBlock, HashAlgorithm? digest) {
         int chunk = 4096;
         var chunkedLength = lengthBlock - chunk;
         var buffer = new byte[chunk];

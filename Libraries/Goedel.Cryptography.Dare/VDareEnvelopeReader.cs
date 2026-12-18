@@ -67,7 +67,7 @@ public partial class VDareEnvelopeReader : VDareReader {
 
 
 
-    //protected bool Digest { get; set; } = false;
+    /// <summary>If true, the envelope is encrypted.</summary>
     protected bool Encrypt { get; set; } = false;
     CryptoAlgorithmId EncryptId;
 
@@ -86,6 +86,7 @@ public partial class VDareEnvelopeReader : VDareReader {
     /// Only the initial version number is read from the stream.
     /// </summary>
     /// <param name="stream">The stream to read from.</param>
+    /// <param name="cryptoParameters">Cryptographic parameters to be used.</param>
     VDareEnvelopeReader(
                 VDareStream stream, 
                 CryptoParameters cryptoParameters=null) {
@@ -144,7 +145,10 @@ public partial class VDareEnvelopeReader : VDareReader {
 
 
 
-
+    /// <summary>Read blocks from the envelope and write the payload to 
+    /// <paramref name="streamOut"/></summary>
+    /// <param name="streamOut">Stream to write the payload blocks to.</param>
+    /// <returns>The total number of bytes written.</returns>
     public int ReadBlocks(
                 Stream streamOut) {
 
@@ -160,7 +164,10 @@ public partial class VDareEnvelopeReader : VDareReader {
         return result;
         }
 
-
+    /// <summary>Read a single block from the envelope and write the payload to 
+    /// <paramref name="streamOut"/>.</summary>
+    /// <param name="streamOut">Stream to write the payload blocks to.</param>
+    /// <returns>The total number of bytes written.</returns>
     public int ReadBlock (
                 Stream streamOut) {
 
@@ -176,59 +183,11 @@ public partial class VDareEnvelopeReader : VDareReader {
         }
 
 
-
-    //int ReadBlockPlaintext(
-    //            Stream streamOut, int lengthBlock) {
-    //    int chunk = 4096;
-    //    var chunkedLength = lengthBlock - chunk;
-    //    var buffer = new byte[chunk];
-
-    //    // main chunks
-    //    int i;
-    //    for (i = 0; i < chunkedLength; i += chunk) {
-    //        Stream.ReadExactly(buffer, i, chunk);
-    //        streamOut.Write(buffer);
-    //        }
-
-    //    // last chunk
-    //    Stream.ReadExactly(buffer, 0, lengthBlock-i);
-    //    streamOut.Write(buffer, 0, lengthBlock - i);
-
-    //    return lengthBlock;
-    //    }
-
-    //int ReadBlockEncrypted(
-    //            Stream streamOut, int lengthBlock) {
-    //    int chunk = Unwrapper.InputChunk;
-
-    //    var chunkedLength = (int)lengthBlock - chunk;
-    //    var ciphertext = new byte[chunk];
-
-    //    var plaintext = new byte[Unwrapper.OutputChunk];
-
-    //    var outLength = 0;
-    //    // main chunks
-    //    int i;
-    //    for (i = 0; i < chunkedLength; i += chunk) {
-    //        Stream.ReadExactly(ciphertext, i, chunk);
-    //        Unwrapper.Chunk(ciphertext, plaintext);
-    //        streamOut.Write(plaintext);
-    //        outLength += plaintext.Length;
-    //        }
-
-    //    // last chunk
-    //    var ciphertextSpan = new ReadOnlySpan<byte>(ciphertext, 0, lengthBlock - i);
-    //    var plaintextSpan = new Span<byte>(plaintext, 0, lengthBlock - i + 
-    //            Unwrapper.OutputChunk - Unwrapper.InputChunk);
-
-    //    Stream.ReadExactly(ciphertext, 0, lengthBlock - i);
-    //    Unwrapper.Finalize(ciphertextSpan, plaintextSpan);
-    //    streamOut.Write(plaintextSpan);
-    //    outLength += plaintextSpan.Length;
-
-    //    return outLength;
-    //    }
-
+    /// <summary>Read an envelope from <paramref name="streamIn"/> using the cryptographic
+    /// parameters <paramref name="cryptoParameters"/> to decrypt the payload.</summary>
+    /// <param name="streamIn">The stream from which the envelope is to be read.</param>
+    /// <param name="cryptoParameters">Cryptographic parameters to provide key discovery.</param>
+    /// <returns>The envelope data.</returns>
     public static EarlEnvelope Read(
                 VDareStream streamIn,
                 CryptoParameters cryptoParameters = null) {
@@ -251,6 +210,7 @@ public partial class VDareEnvelopeReader : VDareReader {
 
     /// <summary>Read a single envelope from the file <paramref name="fileName"/></summary>
     /// <param name="fileName">The file to read.</param>
+    /// <param name="cryptoParameters">Cryptographic parameters to provide key discovery.</param>
     /// <returns>The envelope read.</returns>
     public static EarlEnvelope Read(
                 string fileName,
@@ -261,20 +221,6 @@ public partial class VDareEnvelopeReader : VDareReader {
         }
 
 
-
-
-
-    ///// <summary>Complete reading the entry, and return the complete envelope.</summary>
-    ///// <returns></returns>
-    //public EarlEnvelope Close () {
-    //    Trailer = ReadJson<Unprotected>();
-
-    //    // read the trailer
-    //    return new EarlEnvelope(UnsignedHeader, SignedHeader, Trailer);
-
-    //    }
-
-
     /// <summary>Read an object of type <typeparamref name="T"/> from the stream.</summary>
     /// <typeparam name="T">The type of the object to read.</typeparam>
     /// <returns>The object read.</returns>
@@ -283,13 +229,6 @@ public partial class VDareEnvelopeReader : VDareReader {
     /// <summary>Read a complete block of data from the stream</summary>
     /// <returns></returns>
     public virtual byte[] ReadBlock() => Stream.ReadBlock();
-
-
-
-
-
-
-
 
 
     /// <summary>Returns the enveloped data.</summary>

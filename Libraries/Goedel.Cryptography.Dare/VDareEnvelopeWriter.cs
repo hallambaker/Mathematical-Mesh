@@ -49,7 +49,7 @@ namespace Goedel.Cryptography.Dare;
 public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
 
 
-
+    /// <summary>The output stream.</summary>
     protected VDareStream Stream { get; set; } = output;
 
 
@@ -72,10 +72,11 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
 
     /// <summary>DARE Envelope Writer opening with the unsigned and signed headers 
     /// as specified by <paramref name="signers"/> and <paramref name="protectedHeader"/>.</summary>
-    /// <param name="output"></param>
+    /// <param name="output">The output stream.</param>
     /// <param name="protectedHeader">The content metadata describing the payload.</param>
+    /// <param name="unprotected">The unprotected header.</param>
     /// <param name="signers">The set of signers.</param>
-    /// <param name="recipients"></param>
+    /// <param name="recipients">The set of encryption keys.</param>
     public VDareEnvelopeWriter(Stream output,
             ContentMeta protectedHeader,
             Unprotected unprotected=null,
@@ -88,10 +89,11 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
     /// <paramref name="output"/> with signed header <paramref name="protectedHeader"/>
     /// and signers <paramref name="signers"/>.
     /// </summary>
-    /// <param name="output"></param>
-    /// <param name="protectedHeader"></param>
-    /// <param name="signers"></param>
-    /// <param name="recipients"></param>
+    /// <param name="output">The output stream.</param>
+    /// <param name="protectedHeader">The content metadata describing the payload.</param>
+    /// <param name="unprotected">The unprotected header.</param>
+    /// <param name="signers">The set of signers.</param>
+    /// <param name="recipients">The set of encryption keys.</param>
     public VDareEnvelopeWriter(
             VDareStream output,
             ContentMeta protectedHeader,
@@ -104,6 +106,13 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
 
     #endregion
 
+    /// <summary></summary>
+    /// <param name="contentMeta">The content metadata describing the payload.</param>
+    /// <param name="unprotected">The unprotected header.</param>
+    /// <param name="data">The payload data.</param>
+    /// <param name="cryptoParameters">Cryptographic parameters.</param>
+    /// <param name="digestId">Digest algorithm.</param>
+    /// <param name="encryptionId">Encryption algorithm.</param>
     public void Write(
         ContentMeta contentMeta,
         byte[] data,
@@ -117,14 +126,13 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
 
 
     /// <summary>Write an envelope as a single shot.</summary>
-    /// <param name="output"></param>
-    /// <param name="contentMeta"></param>
-    /// <param name="data"></param>
-    /// <param name="unprotected"></param>
-    /// <param name="recipients"></param>
-    /// <param name="signers"></param>
-    /// <param name="digestId"></param>
-    /// <param name="encryptionId"></param>
+    /// <param name="contentMeta">The content metadata describing the payload.</param>
+    /// <param name="unprotected">The unprotected header.</param>
+    /// <param name="data">The payload data.</param>
+    /// <param name="signers">The set of signers.</param>
+    /// <param name="recipients">The set of encryption keys.</param>
+    /// <param name="digestId">Digest algorithm.</param>
+    /// <param name="encryptionId">Encryption algorithm.</param>
     public void Write(
             ContentMeta contentMeta,
             byte[] data,
@@ -153,10 +161,13 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
     /// Begin writing the envelope data.
     /// </summary>
     /// <param name="contentMeta">The content metadata.</param>
-    /// <param name="recipients"></param>
+    /// <param name="unprotected">The unprotected header.</param>
+    /// <param name="recipients">The set of encryption keys.</param>
     /// <param name="signers">Optional signature keys to be used to sign the envelope data.. MUST match the
     /// list given in <see cref="End"/></param>
     /// <param name="digestId">The digest algorithm to use.</param>
+    /// <param name="encryptionId">Encryption algorithm.</param>
+    /// <param name="chunkSize">Size of chunks to be used in chunked payload encoding.</param>
     public void Begin(
             ContentMeta contentMeta,
             Unprotected unprotected=null,
@@ -193,9 +204,6 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
     /// Complete writing the envelope using the optional signature keys specified when it was opened.
     /// </summary>
     public void End() {
-
-
-
         if (Sign) {
             PayloadDigest = Digest.GetValue();
 
@@ -207,9 +215,7 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
                 }
             }
 
-
         WriteTrailer(Trailer);
-
         }
 
     #region // Write chunks
@@ -269,7 +275,7 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
 
     #endregion
     #region // Static convenience routines.
-    
+
 
 
     /// <summary>
@@ -279,6 +285,8 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
     /// <param name="contentMeta">The content metadata.</param>
     /// <param name="payload">The payload.</param>
     /// <param name="signers">The set of signing keys.</param>
+    /// <param name="recipients">The set of encryption keys.</param>
+    /// <param name="cryptoParameters">Cryptographic parameters.</param>
     /// <returns>The enveloped bytes</returns>
     public static byte[]? GetBytes(
             byte[] payload,
@@ -305,16 +313,13 @@ public partial class VDareEnvelopeWriter(VDareStream output) : VDareWriter{
     /// <param name="data">The file data</param>
     /// <param name="cryptoParameters"></param>
     /// <param name="contentType">The content metadata.</param>
+    /// <param name="chunkSize">Size of chunks to be used in chunked payload encoding.</param>
     public static void Write(
         string file,
         byte[] data,
         CryptoParameters cryptoParameters = null, 
         string contentType = null,
         int chunkSize = 4096) {
-
-
-
-
 
         using var stream = VDareStream.Create(file, DareConstants.TypeIdentifierDareEnvelope);
         var contentMeta = new ContentMeta() {

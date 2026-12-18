@@ -37,11 +37,16 @@ public  class VDareSequence : VDareWriter {
 
 
 
-
+    /// <summary>Dictionary mapping the frame number to the 
+    /// entry index of that frame.</summary>
     public Dictionary<long, VDareEntryIndex> FrameIndexToEntry { get; } = new();
 
+    /// <summary>Dictionary mapping the frame start position to the 
+    /// entry index of that frame.</summary>
     public Dictionary<long, VDareEntryIndex> StartToEntry { get; } = new();
 
+    /// <summary>Dictionary mapping the frame end position (i.e.
+    /// start of the next frame) to the entry index of that frame.</summary>
     public Dictionary<long, VDareEntryIndex> EndToEntry { get; } = new();
     /// <summary>Index record of the first entry in the sequence.</summary>
     public virtual VDareEntryIndex? IndexFirst { get; private set; }
@@ -71,16 +76,11 @@ public  class VDareSequence : VDareWriter {
     /// <summary>Position of the next frame.</summary>
     public long NextFrame { get; set; } = 0;
 
-
+    /// <summary>The apex digest.</summary>
     public byte[]? ApexDigest { get; set; } = null;
 
+    /// <summary>The digest of the frame manifest.</summary>
     public byte[]? FrameDigest { get; set; } = null;
-
-    public List<byte[]>? ProofTree => FrameLast.UnsignedHeader.ProofTree;
-
-    //public List<byte[]>? HintsTree => hintsTree ?? GetHints().CacheValue(out hintsTree);
-    //List<byte[]>? hintsTree;
-
 
     /// <summary>The data encoding for the frame mestadata.</summary>
     public DataEncoding DataEncoding { get; set; }
@@ -91,9 +91,11 @@ public  class VDareSequence : VDareWriter {
         base.Disposing();
         }
 
-
+    /// <summary>Cryptographic parameters for the sequence as specified in 
+    /// frame 0.</summary>
     public CryptoParameters CryptoParameters { get; set; }
 
+    /// <summary>The key location delegate.</summary>
     public IKeyLocate KeyLocate { get; init; }
 
 
@@ -119,6 +121,11 @@ public  class VDareSequence : VDareWriter {
     /// type <paramref name="typeIdentifier"/>.</summary>
     /// <param name="fileName">The file type.</param>
     /// <param name="typeIdentifier">The type identifier.</param>
+    /// <param name="cryptoParameters">Cryptographic parameters to apply to the entire
+    /// sequence.</param>
+    /// <param name="contentMeta">Content metadata for the sequence entries.</param>
+    /// <param name="signMode">The signature mode.</param>
+    /// <param name="encryptMode">The encryption mode.</param>
     /// <returns>The <see cref="VDareSequence"/> instance.</returns>
     public static VDareSequence Create(
                 string fileName,
@@ -143,6 +150,7 @@ public  class VDareSequence : VDareWriter {
 
     /// <summary>Open an existing sequene in file <paramref name="fileName"/></summary>
     /// <param name="fileName">The file type.</param>
+    /// <param name="keyLocate">Key location instance to be used to resolve key lookups.</param>
     /// <returns>The <see cref="VDareSequence"/> instance.</returns>
     public static VDareSequence Open(
             string fileName,
@@ -150,7 +158,6 @@ public  class VDareSequence : VDareWriter {
 
 
         var stream = VDareStream.Open(fileName, DareConstants.TypeIdentifierDareSequence);
-
 
         var sequence = new VDareSequence(stream) { 
             KeyLocate = keyLocate
@@ -205,17 +212,6 @@ public  class VDareSequence : VDareWriter {
         return entry;
         }
 
-    //protected void Intern(VDareEntryIndex entry) {
-
-    //    var previous = PreviousFrame(entry.Frame);
-    //    Console.WriteLine($"Entry {entry.Frame}  Start {entry.Start}   Previous {previous} Tree {entry.EarlEnvelope.UnsignedHeader.TreePosition}");
-
-
-    //    FrameIndexToEntry.AddSafe(entry.Frame, entry);
-    //    StartToEntry.AddSafe(entry.Start, entry);
-    //    }
-
-
     /// <summary>Write the initial sequence record.</summary>
     protected virtual void WriteInitial(
                 CryptoParameters cryptoParameters=null,
@@ -238,6 +234,10 @@ public  class VDareSequence : VDareWriter {
     /// <param name="entry">The payload to add.</param>
     /// <param name="contentMeta">Content metadata.</param>
     /// <param name="index">If true, index the entry.</param>
+    /// <param name="signMode">The signature mode.</param>
+    /// <param name="encryptMode">The encryption mode.</param>
+    /// <param name="cryptoParameters">Cryptographic parameters to be used for the 
+    /// frame. If not null, override the parameters for the sequence.</param>
     /// <returns>The entry index for the added envelope.</returns>
     public VDareEntryIndex Append(
                 byte[] entry,
@@ -291,7 +291,7 @@ public  class VDareSequence : VDareWriter {
 
 
 
-
+    /// <inheritdoc/>
     protected override void MakeTrailer() {
         Trailer = null;
         base.MakeTrailer();
@@ -312,16 +312,7 @@ public  class VDareSequence : VDareWriter {
                 Trailer.ApexSignatures.Add(signer);
                 }
             }
-        //Console.WriteLine($"Frames {NextFrame-1} Apex {Apex()} Hints {HintsTree.Count} Digest " +
-        //    $"{FrameDigest.ToStringBase16FormatHex()}\nApex {ApexDigest.ToStringBase16FormatHex()}");
-        //foreach (var hint in HintsTree) {
-        //    Console.WriteLine($"Hint {hint[0]:x2}");
-            
-        //    }
-        //foreach (var hint in Unprotected.ProofTree) {
-        //    Console.WriteLine($"Proof {hint[0]:x2}");
 
-        //    }
 
         }
 
@@ -515,7 +506,10 @@ public  class VDareSequence : VDareWriter {
 
 
 
-
+    /// <summary>Compute the apex digest for the envelope <paramref name="envelope"/>
+    /// and verify that it is correct.</summary>
+    /// <param name="envelope">The envelope to verify.</param>
+    /// <returns>True if the apex digest is correct, otherwise false.</returns>
     public bool CheckApexDigest(EarlEnvelope envelope) {
         var digest = envelope.Trailer.FrameDigest;
         var apex = envelope.Trailer.ApexDigest;
@@ -550,39 +544,39 @@ public  class VDareSequence : VDareWriter {
         }
 
 
-    /// <summary>Return a complete signature for the frame <paramref name="frame"/></summary>
-    /// <param name="frame">The frame to return the signature for.</param>
-    /// <param name="signer">Frame containing the signature to be used.</param>
+    /// <summary>Return a complete signature for the frame <paramref name="leafFrame"/></summary>
+    /// <param name="leafFrame">The frame to return the signature for.</param>
+    /// <param name="apexFrame">The frame containing the signed apex.</param>
     /// <param name="keyIdentifier">Identifier of the key to return the 
     /// signature for.</param>
     /// <returns></returns>
     /// <exception cref="NYI"></exception>
-    public EarlSignature GetFrameSignature(VDareEntryIndex frame, 
-                VDareEntryIndex signatureTree,
+    public EarlSignature GetFrameSignature(VDareEntryIndex leafFrame, 
+                VDareEntryIndex apexFrame,
                 string keyIdentifier = null) {
 
-        var treeSignature = GetSignature (signatureTree.EarlEnvelope, keyIdentifier);
+        var treeSignature = GetSignature (apexFrame.EarlEnvelope, keyIdentifier);
 
 
-        (signatureTree.Frame >= frame.Frame).AssertTrue(CannotExtractSignature.Throw);
+        (apexFrame.Frame >= leafFrame.Frame).AssertTrue(CannotExtractSignature.Throw);
 
         List<byte[]> proof = [];
 
 
 
-        long signatureIndex = signatureTree.Frame;
-        long frameIndex = frame.Frame;
+        long signatureIndex = apexFrame.Frame;
+        long frameIndex = leafFrame.Frame;
         //Console.WriteLine($"Get frame signature for {frameIndex} from {signatureIndex}");
 
         long mask = 1;
         var leftBound = frameIndex;
 
-        var right = signatureTree.EarlEnvelope.Trailer.FrameDigest;
-        var left = frame.EarlEnvelope.Trailer.FrameDigest;
+        var right = apexFrame.EarlEnvelope.Trailer.FrameDigest;
+        var left = leafFrame.EarlEnvelope.Trailer.FrameDigest;
 
 
-        var rightProof = signatureTree.EarlEnvelope.Trailer.ProofTree;
-        var leftProof = frame.EarlEnvelope.Trailer.ProofTree;
+        var rightProof = apexFrame.EarlEnvelope.Trailer.ProofTree;
+        var leftProof = leafFrame.EarlEnvelope.Trailer.ProofTree;
 
         var rightPrior = 0;
         var leftPrior = 0;
@@ -662,8 +656,8 @@ public  class VDareSequence : VDareWriter {
             Value = treeSignature.Value,
 
             // only valid for a partial signature
-            Frame = frame.Frame,
-            Signer = signatureTree.Frame,
+            Frame = leafFrame.Frame,
+            Signer = apexFrame.Frame,
             Proof = proof,
             DigestAlgorithm = DigestId.ToJoseID()
             };
@@ -671,35 +665,34 @@ public  class VDareSequence : VDareWriter {
         return result;
         }
 
+    /// <summary>Compute a sub tree for the frame <paramref name="frame"/> up to the 
+    /// enclosure node <paramref name="maskMax"/>.</summary>
+    /// <param name="frameDigest">Frame digest of the frame.</param>
+    /// <param name="proof">The proof tree for the frame.</param>
+    /// <param name="frame">The frame number.</param>
+    /// <param name="maskMax">Maximum mask value to compute the tree up to.</param>
+    /// <returns>The computed apex.</returns>
+    public  byte[] ComputeSubTree(byte[] frameDigest, List<byte[]> proof, long frame, long maskMax) {
 
-    public  byte[] ComputeSubTree(byte[] payloadDigest, List<byte[]> proof, long frame, long maskMax) {
-
-        var result = payloadDigest;
+        var result = frameDigest;
 
         long mask = 1;
         var prior = 0;
 
         //Console.WriteLine($"    Sub Tree {result.ToStringBase16(length: 4)} ");
-
-
-
         while (maskMax > mask) {
             var bit = (frame & mask) > 0;
 
             if (bit) {
                 //Console.Write($"      Proof{proof[prior].ToStringBase16(length: 4)} ");
                 result = Digest.CombineDigests(proof[prior++], result);
-
                 //Console.WriteLine($"    -> {result.ToStringBase16(length: 4)} ");
                 }
 
             mask <<= 1;
             }
 
-
         return result;
-
-
         }
 
 
@@ -905,18 +898,20 @@ public  class VDareSequence : VDareWriter {
     #endregion
     #region -- Read Methods
 
-
+    /// <summary>Erase the entry<paramref name="index"/> rendering the contents 
+    /// irretrievable.</summary>
+    /// <param name="index">The entry to erase.</param>
     public void Erase(VDareEntryIndex index) {
-
         index.EarlEnvelope.Erase();
         }
 
-
-
-
-
-
-
+    /// <summary>Read the payload of the frame <paramref name="index"/> and return as
+    /// a byte array.</summary>
+    /// <param name="index">The frame to read.</param>
+    /// <param name="checkDigest">If true, check the digest of the payload as it is read.</param>
+    /// <param name="keyLocate">Key location instance to be used to obtain
+    /// decryption keys.</param>
+    /// <returns>The plaintext payload bytes.</returns>
     public byte[] ReadPayload(
                 VDareEntryIndex index,
                 bool checkDigest = false, IKeyLocate keyLocate = null) {
@@ -928,9 +923,6 @@ public  class VDareSequence : VDareWriter {
             var digestId = envelope.UnsignedHeader.DigestAlgorithm.ToCryptoAlgorithmID();
             digest = digestId.CreateDigest();
             }
-
-
-
 
         if (envelope.Payload is not null) {
             return envelope.Payload;
@@ -1022,15 +1014,17 @@ public  class VDareSequence : VDareWriter {
         }
 
 
-
-    public VDareEntryIndex? ReadAt(long index) {
+    /// <summary>Read the frame at frame number <paramref name="frame"/>.</summary>
+    /// <param name="frame">Number of the frame to be read.</param>
+    /// <returns>The frame index.</returns>
+    public VDareEntryIndex? ReadAt(long frame) {
         //Console.WriteLine($"Read at {index}");
 
-        if (FrameIndexToEntry.TryGetValue(index, out var entry)) {
+        if (FrameIndexToEntry.TryGetValue(frame, out var entry)) {
             //Console.WriteLine($"  cached");
             return entry;
             }
-        if (index >= NextFrame) {
+        if (frame >= NextFrame) {
             return null;
             }
 
@@ -1038,37 +1032,24 @@ public  class VDareSequence : VDareWriter {
 
         // need to work entry.EarlEnvelope.UnsignedHeader.TreePosition.
         entry = IndexLast;
-        while (entry.Frame > index) {
+        while (entry.Frame > frame) {
             var prev = PreviousFrame(entry.Frame);
             //Console.WriteLine($"  prev {prev}");
 
 
-            if (index > prev) {
+            if (frame > prev) {
                 entry = ReadPrevious(entry);
                 }
             else {
                 entry = ReadPosition(entry.EarlEnvelope.UnsignedHeader.TreePosition ?? 0);
                 }
             //Console.WriteLine($"  entry {entry.Frame}");
-
             }
 
         return entry;
 
 
         }
-
-
-
-    //public EarlEnvelope? ReadPrevious() {
-
-    //    return null;
-    //    }
-
-    //public EarlEnvelope Read(EarlEntryIndex index) {
-
-    //    return null;
-    //    }
 
     /// <summary>Return the payload data for the entry described by <paramref name="index"/>
     /// parsing it as data of type <typeparamref name="T"/></summary>
